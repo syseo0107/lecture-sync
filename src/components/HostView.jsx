@@ -48,21 +48,21 @@ function HostGate({ slideIndex, onPass }) {
   return (
     <div className="grid h-dvh place-items-center bg-night px-6 text-white">
       <form onSubmit={submit} className="w-full max-w-sm">
-        <h1 className="font-display text-2xl font-extrabold">강사용 화면</h1>
-        <p className="mt-2 text-sm text-white/70">슬라이드를 넘기려면 강사 비밀번호가 필요합니다.</p>
+        <h1 className="font-display text-2xl font-extrabold">선생님용 화면</h1>
+        <p className="mt-2 text-sm text-white/70">슬라이드를 넘기려면 비밀번호가 필요해요.</p>
         <input
           type="password"
           value={pin}
           onChange={(e) => setPin(e.target.value)}
           autoFocus
           autoComplete="off"
-          aria-label="강사 비밀번호"
-          placeholder="강사 비밀번호"
+          aria-label="비밀번호"
+          placeholder="비밀번호"
           className="mt-5 w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-lg outline-none focus:border-accent"
         />
-        {state === 'wrong' && <p className="mt-2 text-sm text-red-300">비밀번호가 맞지 않습니다.</p>}
+        {state === 'wrong' && <p className="mt-2 text-sm text-red-300">비밀번호가 맞지 않아요.</p>}
         {state === 'invalid' && (
-          <p className="mt-2 text-sm text-red-300">4자 이상이어야 하고, 공백과 . $ # [ ] / 는 쓸 수 없습니다.</p>
+          <p className="mt-2 text-sm text-red-300">4자 이상이어야 하고, 공백과 . $ # [ ] / 는 쓸 수 없어요.</p>
         )}
         <button
           type="submit"
@@ -71,7 +71,7 @@ function HostGate({ slideIndex, onPass }) {
         >
           {state === 'checking' ? '확인 중' : '들어가기'}
         </button>
-        <p className="mt-4 text-xs leading-relaxed text-white/50">수강생은 이 주소가 아니라 QR로 안내하는 주소를 씁니다.</p>
+        <p className="mt-4 text-xs leading-relaxed text-white/50">학생들은 이 주소가 아니라 QR로 안내하는 주소를 써요.</p>
       </form>
     </div>
   )
@@ -132,7 +132,7 @@ export default function HostView() {
   }, [current, go, pin])
 
   if (current === null) {
-    return <div className="grid h-full place-items-center bg-night text-white/70">슬라이드를 불러오는 중입니다</div>
+    return <div className="grid h-full place-items-center bg-night text-white/70">슬라이드를 불러오고 있어요</div>
   }
 
   if (isLive && !pin) {
@@ -172,7 +172,7 @@ export default function HostView() {
                 <div className="max-w-[42cqw]">
                   <p className="s-kicker font-semibold text-accent">내 폰으로 따라오기</p>
                   <p className="s-title mt-[0.8cqw] font-display font-extrabold">카메라로 QR을 찍으세요</p>
-                  <p className="s-md mt-[1.6cqw] text-sub">강사 화면이 넘어가면 내 폰 화면도 같이 넘어갑니다.</p>
+                  <p className="s-md mt-[1.6cqw] text-sub">[화면 동기화]를 켜 두면 선생님 화면을 그대로 따라가요.</p>
                   <p className="s-sm mt-[1.6cqw] font-mono text-sub">{studentUrl}</p>
                 </div>
               </div>
@@ -182,7 +182,7 @@ export default function HostView() {
 
         {showNote && (
           <aside className="flex w-[340px] shrink-0 flex-col border-l border-white/10 bg-night text-white">
-            <h2 className="px-5 pt-5 pb-2 font-display text-sm font-bold text-white/60">발표 대본 (강사만 보임)</h2>
+            <h2 className="px-5 pt-5 pb-2 font-display text-sm font-bold text-white/60">발표 대본 (선생님만 보여요)</h2>
             <p className="min-h-0 flex-1 overflow-y-auto whitespace-pre-wrap px-5 pb-6 text-[17px] leading-[1.75]">
               {slide.hostNote}
             </p>
@@ -204,14 +204,14 @@ export default function HostView() {
         <span className="ml-1 flex items-center gap-1.5 text-xs text-white/70">
           <span className={`size-2 rounded-full ${writeError ? 'bg-red-400' : isLive && connected && locked ? 'bg-emerald-400' : 'bg-amber-400'}`} />
           {writeError
-            ? '저장 실패: 비밀번호가 바뀌었거나 연결에 문제가 있습니다. 새로 고침 후 다시 입력하세요'
+            ? '저장에 실패했어요. 비밀번호가 바뀌었거나 연결에 문제가 있어요. 새로 고침 후 다시 입력해 주세요'
             : isLive && !locked
-              ? '주의: DB 규칙에 비밀번호가 아직 적용되지 않았습니다 (누구나 넘길 수 있음)'
+              ? '주의: DB 규칙에 비밀번호가 아직 적용되지 않았어요 (누구나 넘길 수 있어요)'
               : !isLive
-              ? '데모 모드: 이 브라우저의 다른 탭만 따라옵니다'
+              ? '데모 모드예요. 이 브라우저의 다른 탭만 따라와요'
               : connected
-                ? '수강생 화면과 동기화 중'
-                : '연결 끊김: 다시 연결하는 중'}
+                ? '학생 화면과 동기화하고 있어요'
+                : '연결이 끊겼어요. 다시 연결하고 있어요'}
         </span>
 
         <span className="ml-auto flex gap-2">

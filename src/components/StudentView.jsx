@@ -40,7 +40,7 @@ export default function StudentView() {
 
   const toggleSync = (next) => {
     if (!next) setLocalIndex(shown) // 끄는 순간 보던 자리에서 멈춘다
-    setSyncOn(next) // 켜면 곧바로 강사 위치로 돌아간다
+    setSyncOn(next) // 켜면 곧바로 선생님 위치로 돌아간다
   }
 
   // 이전·다음을 누르면 동기화를 끄고 혼자 탐색한다.
@@ -50,7 +50,7 @@ export default function StudentView() {
   }
 
   if (hostIndex === null) {
-    return <div className="grid h-full place-items-center text-sub">강사 화면에 연결하는 중입니다</div>
+    return <div className="grid h-full place-items-center text-sub">선생님 화면에 연결하고 있어요</div>
   }
 
   const slide = slides[shown]
@@ -67,7 +67,7 @@ export default function StudentView() {
         </div>
         {(!isLive || !connected) && (
           <p className="mt-1 text-[12px] text-warm">
-            {!isLive ? '데모 모드: 같은 브라우저의 강사 탭만 따라갑니다.' : '연결이 끊겼습니다. 다시 연결하는 중입니다.'}
+            {!isLive ? '데모 모드예요. 같은 브라우저의 선생님 탭만 따라가요.' : '연결이 끊겼어요. 다시 연결하고 있어요.'}
           </p>
         )}
       </header>
