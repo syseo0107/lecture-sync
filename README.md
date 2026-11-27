@@ -69,8 +69,17 @@ VITE_FIREBASE_APP_ID=…
 
 ## 배포
 
+배포 주소 (GitHub Pages)
+
+| 화면 | 주소 |
+| --- | --- |
+| 수강생용 | https://syseo0107.github.io/lecture-sync/ |
+| 강사용 | https://syseo0107.github.io/lecture-sync/?role=host |
+
+`.env`나 슬라이드를 고친 뒤에는 아래 명령 하나로 다시 올린다. 새로 빌드해서 `gh-pages` 브랜치에 올리고, 1분쯤 뒤 반영된다.
+
 ```bash
-npm run build
+npm run deploy
 ```
 
-`dist/` 폴더가 정적 사이트다. `vite.config.js`의 `base`가 상대 경로라서 GitHub Pages, Firebase Hosting 어디에 올려도 된다. `.env` 값은 빌드할 때 들어가므로, 값을 채운 뒤 빌드한다.
+`.env` 값은 빌드할 때 들어가므로, 값을 채운 뒤 배포해야 실시간 동기화가 켜진다. `vite.config.js`의 `base`가 상대 경로라서 Firebase Hosting 같은 다른 곳에 `dist/`를 올려도 된다.
