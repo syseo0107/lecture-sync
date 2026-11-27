@@ -80,8 +80,9 @@ export default function HostView() {
           <section className="stage relative overflow-hidden rounded-xl bg-paper shadow-2xl" aria-label={`슬라이드 ${current + 1}`}>
             <div className="stage-pad flex h-full flex-col">
               {slide.kicker && <p className="s-kicker shrink-0 font-semibold text-accent">{slide.kicker}</p>}
-              <h1 className="s-title mt-[0.8cqw] mb-[2.4cqw] shrink-0 font-display font-extrabold">{slide.title}</h1>
-              <HostBlocks blocks={slide.hostContent} />
+              <h1 className="s-title mt-[0.8cqw] mb-[2.4cqw] shrink-0 whitespace-pre-line font-display font-extrabold">{slide.title}</h1>
+              <HostBlocks key={slide.id} blocks={slide.hostContent} />
+              {slide.source && <p className="s-src mt-[1.2cqw] shrink-0 pr-[8cqw] text-sub/80">출처: {slide.source}</p>}
             </div>
             <span className="s-sm absolute right-[2.4cqw] bottom-[1.6cqw] font-display font-semibold text-sub/60">
               {current + 1} / {slides.length}

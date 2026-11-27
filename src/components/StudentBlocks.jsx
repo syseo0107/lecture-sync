@@ -56,6 +56,8 @@ function Block({ block }) {
           <p className="mt-1 text-[15.5px] leading-[1.6]">{block.text}</p>
         </aside>
       )
+    case 'source':
+      return <p className="text-[12.5px] leading-[1.5] text-sub">출처: {block.text}</p>
     case 'prompt':
       return <Copyable label={block.label ?? '프롬프트'} text={block.text} />
     case 'code':

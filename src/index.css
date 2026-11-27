@@ -55,6 +55,16 @@ body {
   /* 한글이 어절 중간에서 끊기지 않게 하고, 긴 영문·URL 은 넘치지 않게 한다 */
   word-break: keep-all;
   overflow-wrap: anywhere;
+  /* 문단 마지막 줄에 한두 글자만 남는 것을 줄인다 */
+  text-wrap: pretty;
+}
+
+/* 제목과 짧은 문구는 줄 길이를 고르게 나눠, 한 단어만 다음 줄로 떨어지지 않게 한다 */
+h1,
+h2,
+strong,
+.balance {
+  text-wrap: balance;
 }
 
 /* 강사용 16:9 무대. 화면 너비와 높이 중 모자란 쪽에 맞춰 줄어든다.
@@ -63,6 +73,9 @@ body {
   aspect-ratio: 16 / 9;
   width: min(100%, calc((100dvh - var(--stage-chrome, 5.5rem)) * 16 / 9));
   container-type: inline-size;
+  /* 무대 안 문구는 줄 길이를 고르게 나누고, 데이터에 넣은 줄바꿈(\n)을 그대로 따른다 */
+  text-wrap: balance;
+  white-space: pre-line;
 }
 
 .stage-pad {
@@ -88,6 +101,10 @@ body {
 .s-sm {
   font-size: 1.4cqw;
   line-height: 1.45;
+}
+.s-src {
+  font-size: 1.15cqw;
+  line-height: 1.4;
 }
 .s-num {
   font-size: 5.2cqw;

@@ -11,11 +11,11 @@ function SyncSwitch({ on, onChange }) {
       type="button"
       role="switch"
       aria-checked={on}
-      aria-label="강사 화면 동기화"
+      aria-label="화면 동기화"
       onClick={() => onChange(!on)}
       className="flex items-center gap-2 rounded-full py-1 pl-1 text-[13px] font-semibold"
     >
-      <span>강사 화면 동기화</span>
+      <span>화면 동기화</span>
       <span className={`relative h-7 w-12 rounded-full transition-colors ${on ? 'bg-accent' : 'bg-line'}`}>
         <span
           className={`absolute top-0.5 left-0.5 size-6 rounded-full bg-white shadow transition-transform ${on ? 'translate-x-5' : ''}`}
@@ -85,7 +85,7 @@ export default function StudentView() {
 
       <main className="flex-1 px-4 pt-5 pb-8">
         {slide.kicker && <p className="text-[13px] font-semibold text-accent">{slide.kicker}</p>}
-        <h1 className="mt-1 mb-5 font-display text-[24px] leading-[1.3] font-extrabold tracking-tight">{slide.title}</h1>
+        <h1 className="mt-1 mb-5 font-display text-[24px] leading-[1.3] font-extrabold tracking-tight">{slide.title.replace(/\n/g, ' ')}</h1>
         <StudentBlocks blocks={slide.studentContent} />
       </main>
 
