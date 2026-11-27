@@ -2,23 +2,57 @@ import { useCallback, useEffect, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { slides } from '../data/slides.js'
 import { isLive, isValidPin, publishSlide, useHostSlide } from '../lib/sync.js'
-import HostBlocks from './HostBlocks.jsx'
+import HostBlocks, { Timer } from './HostBlocks.jsx'
 
 const LAST = slides.length - 1
 
-function BarButton({ onClick, active, children, title, disabled }) {
+/** 표지: 왼쪽에 강의 제목과 선생님 이름, 오른쪽에 학생 접속 QR 을 크게 둔다. */
+function CoverSlide({ slide, studentUrl }) {
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      title={title}
-      disabled={disabled}
-      className={`rounded-lg px-3 py-1.5 text-sm font-semibold transition-colors disabled:opacity-30 ${
-        active ? 'bg-accent text-white' : 'bg-white/10 text-white hover:bg-white/20'
-      }`}
-    >
-      {children}
-    </button>
+    <div className="stage-pad flex h-full items-center gap-[5cqw]">
+      <div className="min-w-0 flex-1">
+        <p className="s-kicker font-semibold text-accent">{slide.kicker}</p>
+        <h1 className="mt-[1.2cqw] font-display text-[7.2cqw] leading-[1.1] font-extrabold tracking-[-0.03em]">{slide.title}</h1>
+        {slide.subtitle && <p className="s-lg mt-[1.6cqw] font-semibold text-sub">{slide.subtitle}</p>}
+        {slide.teacher && (
+          <p className="mt-[4.4cqw] border-t border-line pt-[2cqw] font-display text-[2.4cqw] font-bold">{slide.teacher}</p>
+        )}
+      </div>
+      <div className="flex shrink-0 flex-col items-center rounded-[1.6cqw] bg-card p-[1.8cqw] shadow-sm">
+        <QRCodeSVG value={studentUrl} level="M" marginSize={2} style={{ width: '26cqw', height: '26cqw' }} />
+        <p className="s-md mt-[1.2cqw] font-bold">QR을 찍고 따라와요</p>
+        <p className="s-src mt-[0.4cqw] text-sub">폰 카메라로 찍으면 수업 화면이 열려요</p>
+      </div>
+    </div>
+  )
+}
+
+/** 구간 표지: 어두운 바탕에 큰 글씨로 수업의 흐름이 바뀌는 것을 보여준다. timer 가 있으면 큰 카운트다운을 둔다. */
+function SectionSlide({ slide }) {
+  const { label, sub, timer } = slide.section
+  return (
+    <div className="stage-pad flex h-full items-center justify-between gap-[4cqw] bg-[#2448e0] text-white">
+      <div className="min-w-0">
+        <p className="inline-block rounded-full bg-white/15 px-[1.6cqw] py-[0.6cqw] font-display text-[1.8cqw] font-bold">{label}</p>
+        <h1 className="mt-[2.4cqw] whitespace-pre-line font-display text-[6.4cqw] leading-[1.15] font-extrabold tracking-[-0.03em]">{slide.title}</h1>
+        {sub && <p className="s-lg mt-[2.4cqw] text-white/70">{sub}</p>}
+      </div>
+      {timer && (
+        <div className="shrink-0 rounded-[1.6cqw] bg-white/10 px-[3cqw] py-[2.4cqw]">
+          <Timer minutes={timer} big onDark />
+        </div>
+      )}
+    </div>
+  )
+}
+
+/** 일반 슬라이드 오른쪽 위에 늘 떠 있는 작은 학생 접속 QR. */
+function CornerQr({ studentUrl }) {
+  return (
+    <div className="absolute top-[2cqw] right-[2cqw] flex flex-col items-center rounded-[0.8cqw] bg-card p-[0.6cqw]">
+      <QRCodeSVG value={studentUrl} level="M" marginSize={2} style={{ width: '8cqw', height: '8cqw' }} />
+      <p className="mt-[0.3cqw] text-[0.95cqw] font-semibold text-sub">학생용 화면</p>
+    </div>
   )
 }
 
@@ -152,17 +186,41 @@ export default function HostView() {
   const studentUrl = window.location.origin + window.location.pathname
 
   return (
-    <div className="flex h-dvh flex-col bg-night">
+    <div className="flex h-dvh flex-col bg-night" style={{ '--stage-chrome': '1.5rem' }}>
       <div className="flex min-h-0 flex-1">
         <main className="flex min-w-0 flex-1 items-center justify-center p-3">
           <section className="stage relative overflow-hidden rounded-xl bg-paper shadow-2xl" aria-label={`슬라이드 ${current + 1}`}>
-            <div className="stage-pad flex h-full flex-col">
-              {slide.kicker && <p className="s-kicker shrink-0 font-semibold text-accent">{slide.kicker}</p>}
-              <h1 className="s-title mt-[0.8cqw] mb-[2.4cqw] shrink-0 whitespace-pre-line font-display font-extrabold">{slide.title}</h1>
-              <HostBlocks key={slide.id} blocks={slide.hostContent} />
-              {slide.source && <p className="s-src mt-[1.2cqw] shrink-0 pr-[8cqw] text-sub/80">출처: {slide.source}</p>}
-            </div>
-            <span className="s-sm absolute right-[2.4cqw] bottom-[1.6cqw] font-display font-semibold text-sub/60">
+            {slide.cover ? (
+              <CoverSlide slide={slide} studentUrl={studentUrl} />
+            ) : slide.section ? (
+              <SectionSlide slide={slide} />
+            ) : (
+              <>
+                {/* 오른쪽 위 QR 자리만큼 제목 줄의 오른쪽을 비워 둔다 */}
+                <div className="stage-pad flex h-full flex-col">
+                  {slide.kicker && <p className="s-kicker shrink-0 pr-[11cqw] font-semibold text-accent">{slide.kicker}</p>}
+                  <h1 className="s-title mt-[0.8cqw] mb-[2.4cqw] shrink-0 whitespace-pre-line pr-[11cqw] font-display font-extrabold">{slide.title}</h1>
+                  {slide.photo ? (
+                    <div className="flex min-h-0 flex-1 gap-[2.4cqw]">
+                      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+                        <HostBlocks key={slide.id} blocks={slide.hostContent} />
+                      </div>
+                      <img
+                        src={slide.photo.src}
+                        alt={slide.photo.alt}
+                        className="w-[30cqw] shrink-0 rounded-[1.4cqw] object-cover"
+                        style={{ objectPosition: slide.photo.position ?? 'center' }}
+                      />
+                    </div>
+                  ) : (
+                    <HostBlocks key={slide.id} blocks={slide.hostContent} />
+                  )}
+                  {slide.source && <p className="s-src mt-[1.2cqw] shrink-0 pr-[8cqw] text-sub/80">출처: {slide.source}</p>}
+                </div>
+                <CornerQr studentUrl={studentUrl} />
+              </>
+            )}
+            <span className={`s-sm absolute right-[2.4cqw] bottom-[1.6cqw] font-display font-semibold ${slide.section ? 'text-white/50' : 'text-sub/60'}`}>
               {current + 1} / {slides.length}
             </span>
 
@@ -190,39 +248,20 @@ export default function HostView() {
         )}
       </div>
 
-      <footer className="flex shrink-0 flex-wrap items-center gap-2 border-t border-white/10 px-3 py-2 text-white">
-        <BarButton onClick={() => go(current - 1)} disabled={current === 0} title="이전 (←)">
-          ← 이전
-        </BarButton>
-        <BarButton onClick={() => go(current + 1)} disabled={current === LAST} title="다음 (→)">
-          다음 →
-        </BarButton>
-        <span className="px-2 font-display text-sm font-semibold tabular-nums">
-          {current + 1} / {slides.length}
-        </span>
-
-        <span className="ml-1 flex items-center gap-1.5 text-xs text-white/70">
-          <span className={`size-2 rounded-full ${writeError ? 'bg-red-400' : isLive && connected && locked ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+      {/* 하단 막대는 없앴다. 넘기기는 키보드(→ ←)나 발표용 리모컨으로 한다.
+          문제가 있을 때만 왼쪽 아래에 작은 알림을 띄운다. */}
+      {(writeError || !isLive || !connected || !locked) && (
+        <p className="pointer-events-none fixed bottom-2 left-3 z-20 flex items-center gap-1.5 rounded-full bg-black/60 px-3 py-1 text-xs text-white/85">
+          <span className={`size-2 rounded-full ${writeError ? 'bg-red-400' : 'bg-amber-400'}`} />
           {writeError
-            ? '저장에 실패했어요. 비밀번호가 바뀌었거나 연결에 문제가 있어요. 새로 고침 후 다시 입력해 주세요'
-            : isLive && !locked
-              ? '주의: DB 규칙에 비밀번호가 아직 적용되지 않았어요 (누구나 넘길 수 있어요)'
-              : !isLive
+            ? '저장에 실패했어요. 새로 고침 후 비밀번호를 다시 입력해 주세요'
+            : !isLive
               ? '데모 모드예요. 이 브라우저의 다른 탭만 따라와요'
-              : connected
-                ? '학생 화면과 동기화하고 있어요'
-                : '연결이 끊겼어요. 다시 연결하고 있어요'}
-        </span>
-
-        <span className="ml-auto flex gap-2">
-          <BarButton onClick={() => setShowQr((v) => !v)} active={showQr} title="접속 QR (Q)">
-            접속 QR
-          </BarButton>
-          <BarButton onClick={() => setShowNote((v) => !v)} active={showNote} title="발표 대본 (N)">
-            대본
-          </BarButton>
-        </span>
-      </footer>
+              : !connected
+                ? '연결이 끊겼어요. 다시 연결하고 있어요'
+                : '주의: DB 규칙에 비밀번호가 아직 적용되지 않았어요'}
+        </p>
+      )}
     </div>
   )
 }

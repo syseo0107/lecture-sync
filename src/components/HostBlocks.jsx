@@ -1,5 +1,6 @@
 // 강사용 16:9 화면에 그리는 도식 블록. 크기는 모두 무대 너비 기준(cqw)이다.
 import { useEffect, useState } from 'react'
+import { IconBadge } from '../lib/icons.jsx'
 
 const columns = (n) => ({ gridTemplateColumns: `repeat(${n}, minmax(0, 1fr))` })
 
@@ -11,15 +12,26 @@ function Arrow({ className = '' }) {
   )
 }
 
+/** 아이콘과 작은 태그를 한 줄에 놓는다. 카드 안 단계를 아이콘·제목·설명 셋으로 줄이기 위해서다 */
+function TagRow({ icon, tag, iconTone = 'soft' }) {
+  if (!icon && !tag) return null
+  return (
+    <span className="flex items-center gap-[1cqw]">
+      {icon && <IconBadge name={icon} size={3.8} tone={iconTone} />}
+      {tag && <span className="s-sm font-display font-bold text-accent">{tag}</span>}
+    </span>
+  )
+}
+
 /** 대등한 항목을 나란히 놓는 카드 */
 function Cards({ items, cols }) {
   return (
     <div className="s-gap grid flex-1" style={columns(cols ?? items.length)}>
       {items.map((item) => (
         <div key={item.title} className="s-card flex flex-col justify-center border border-line bg-card">
-          {item.tag && <span className="s-sm font-display font-bold text-accent">{item.tag}</span>}
-          <strong className="s-lg mt-[0.5cqw] font-display font-bold">{item.title}</strong>
-          {item.desc && <p className="s-md mt-[0.7cqw] text-sub">{item.desc}</p>}
+          <TagRow icon={item.icon} tag={item.tag} />
+          <strong className="s-head mt-[1.2cqw] font-display font-bold">{item.title}</strong>
+          {item.desc && <p className="s-desc mt-[0.8cqw]">{item.desc}</p>}
         </div>
       ))}
     </div>
@@ -33,9 +45,12 @@ function Steps({ items, joiner }) {
       {items.map((item, i) => (
         <li key={item.label} className="flex min-w-0 flex-1 items-center">
           <div className="s-card flex h-full min-w-0 flex-1 flex-col justify-center border border-line bg-card">
-            <span className="s-sm font-display font-bold text-accent">{String(i + 1).padStart(2, '0')}</span>
-            <strong className="s-lg mt-[0.4cqw] font-display font-bold">{item.label}</strong>
-            {item.desc && <span className="s-md mt-[0.4cqw] text-sub">{item.desc}</span>}
+            <span className="flex items-center justify-between gap-[1cqw]">
+              <span className="s-sm font-display font-bold text-accent">{String(i + 1).padStart(2, '0')}</span>
+              {item.icon && <IconBadge name={item.icon} size={3.4} />}
+            </span>
+            <strong className="s-head mt-[0.6cqw] font-display font-bold">{item.label}</strong>
+            {item.desc && <span className="s-desc mt-[0.5cqw]">{item.desc}</span>}
           </div>
           {i < items.length - 1 &&
             (joiner === '+' ? (
@@ -78,10 +93,15 @@ function Stats({ items }) {
   return (
     <div className="s-gap grid flex-1" style={columns(items.length)}>
       {items.map((item) => (
-        <div key={item.label} className="s-card flex flex-col justify-center border border-line bg-card">
-          <strong className="s-num font-display font-extrabold text-accent">{item.value}</strong>
-          <span className="s-md mt-[1cqw] font-semibold">{item.label}</span>
-          {item.note && <span className="s-sm mt-[0.3cqw] text-sub">{item.note}</span>}
+        <div key={item.label} className="s-card flex flex-col justify-between border border-line bg-card">
+          <span className="flex items-start gap-[1cqw]">
+            {item.icon && <IconBadge name={item.icon} size={3.8} />}
+            <span className="s-head font-display font-bold">{item.label}</span>
+          </span>
+          <span className="mt-[1.4cqw] block">
+            <strong className="s-num block font-display font-extrabold text-accent">{item.value}</strong>
+            {item.note && <span className="s-desc mt-[0.8cqw] block">{item.note}</span>}
+          </span>
         </div>
       ))}
     </div>
@@ -120,9 +140,9 @@ function Levels({ items, note }) {
             key={item.label}
             className={`s-card flex flex-col justify-center border ${item.on ? 'border-accent bg-accent-soft' : 'border-line bg-card text-sub'}`}
           >
-            <span className="s-sm font-display font-bold text-accent">{item.tag}</span>
-            <strong className="s-lg mt-[0.4cqw] font-display font-bold">{item.label}</strong>
-            {item.desc && <span className="s-md mt-[0.4cqw] text-sub">{item.desc}</span>}
+            <TagRow icon={item.icon} tag={item.tag} iconTone={item.on ? 'solid' : 'muted'} />
+            <strong className="s-head mt-[1.2cqw] font-display font-bold">{item.label}</strong>
+            {item.desc && <span className="s-desc mt-[0.6cqw]">{item.desc}</span>}
           </div>
         ))}
       </div>
@@ -164,7 +184,7 @@ function Match({ left, right, hint }) {
   )
 }
 
-function Timer({ minutes }) {
+export function Timer({ minutes, big = false, onDark = false }) {
   const [left, setLeft] = useState(minutes * 60)
   const [running, setRunning] = useState(false)
 
@@ -176,40 +196,46 @@ function Timer({ minutes }) {
 
   const mm = String(Math.floor(left / 60)).padStart(2, '0')
   const ss = String(left % 60).padStart(2, '0')
+  const label = left === 0 ? '시간 끝 · 눌러서 다시' : running ? '진행 중 · 눌러서 멈춤' : '눌러서 시작'
   return (
     <button
       type="button"
       onClick={() => (left === 0 ? setLeft(minutes * 60) : setRunning((v) => !v))}
       title="눌러서 시작·멈춤"
-      className="shrink-0 text-left"
+      className={big ? 'flex flex-col items-center' : 'shrink-0 text-left'}
     >
-      <span className={`s-num font-display font-extrabold tabular-nums ${left === 0 ? 'text-warm' : 'text-accent'}`}>
+      <span
+        className={`font-display font-extrabold tabular-nums leading-none tracking-[-0.03em] ${big ? 'text-[8.4cqw]' : 's-num'} ${
+          onDark ? (left === 0 ? 'text-warm' : 'text-white') : left === 0 ? 'text-warm' : 'text-accent'
+        }`}
+      >
         {mm}:{ss}
       </span>
-      <span className="s-sm mt-[0.4cqw] block text-sub">
-        {left === 0 ? '시간 끝 · 눌러서 다시' : running ? '진행 중 · 눌러서 멈춤' : '눌러서 시작'}
-      </span>
+      <span className={`s-sm mt-[0.8cqw] block ${onDark ? 'text-white/70' : 'text-sub'}`}>{label}</span>
     </button>
   )
 }
 
-/** 실습 안내: 타이머 + 시간 배분 막대 */
+/** 실습 안내: 왼쪽에 큰 타이머, 오른쪽에 지금 할 일 한 문장과 시간 배분 */
 function Timebox({ goal, parts }) {
   const total = parts.reduce((sum, p) => sum + p.min, 0)
   return (
-    <div className="flex flex-1 flex-col justify-center gap-[2cqw]">
-      <div className="flex items-center gap-[3cqw]">
-        <Timer minutes={total} />
-        <p className="s-lg font-semibold">{goal}</p>
+    <div className="flex min-h-0 flex-1 items-stretch gap-[2.4cqw]">
+      <div className="grid w-[31cqw] shrink-0 place-items-center rounded-[1.6cqw] bg-[#2448e0] py-[1.6cqw]">
+        <Timer minutes={total} big onDark />
       </div>
-      <div className="flex gap-[0.6cqw]">
-        {parts.map((part, i) => (
-          <div key={part.label} style={{ flexGrow: part.min, flexBasis: 0 }} className="min-w-0">
-            <span className={`block h-[1.2cqw] rounded-full ${i === 0 ? 'bg-accent' : 'bg-accent/35'}`} />
-            <span className="s-md mt-[0.6cqw] block font-semibold">{part.label}</span>
-            <span className="s-sm block text-sub">{part.min}분</span>
-          </div>
-        ))}
+      <div className="flex min-w-0 flex-1 flex-col justify-center">
+        <span className="s-sm font-display font-bold text-accent">지금 할 일</span>
+        <p className="mt-[0.6cqw] font-display text-[3cqw] leading-[1.3] font-extrabold">{goal}</p>
+        <div className="mt-[2cqw] flex gap-[0.6cqw]">
+          {parts.map((part, i) => (
+            <div key={part.label} style={{ flexGrow: part.min, flexBasis: 0 }} className="min-w-0">
+              <span className={`block h-[0.9cqw] rounded-full ${i === 0 ? 'bg-accent' : 'bg-accent/30'}`} />
+              <span className="s-desc mt-[0.6cqw] block font-semibold text-ink">{part.label}</span>
+              <span className="s-sm block text-sub">{part.min}분</span>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
   )
@@ -299,7 +325,11 @@ function Cycle({ items, caution }) {
               className="absolute w-[15cqw] -translate-x-1/2 -translate-y-1/2 rounded-[1.2cqw] border border-line bg-card px-[1cqw] py-[0.8cqw] text-center"
               style={{ left: `${x}%`, top: `${y}%` }}
             >
-              <span className="s-sm font-display font-bold text-accent">{String(i + 1).padStart(2, '0')}</span>
+              {item.icon ? (
+                <IconBadge name={item.icon} size={3.2} className="mx-auto mb-[0.4cqw]" />
+              ) : (
+                <span className="s-sm font-display font-bold text-accent">{String(i + 1).padStart(2, '0')}</span>
+              )}
               <strong className="s-md block font-display font-bold">{item.label}</strong>
             </div>
           )
@@ -327,7 +357,8 @@ function Timeline({ items, blank }) {
               <span className={`h-[0.3cqw] flex-1 ${i === items.length - 1 ? 'bg-transparent' : 'bg-accent/40'}`} />
             </div>
             {i === 0 && <span className="s-sm mt-[0.5cqw] block font-display font-bold text-warm">지금 여기</span>}
-            <strong className={`s-md block font-display font-bold ${i === 0 ? '' : 'mt-[2.6cqw]'}`}>{item.label}</strong>
+            {item.icon && <IconBadge name={item.icon} size={3.2} className={i === 0 ? 'mt-[0.6cqw]' : 'mt-[2.6cqw]'} />}
+            <strong className={`s-md block font-display font-bold ${item.icon ? 'mt-[0.8cqw]' : i === 0 ? '' : 'mt-[2.6cqw]'}`}>{item.label}</strong>
             {blank ? (
               <span className="mt-[3.2cqw] block border-b-[0.25cqw] border-dashed border-sub/50" />
             ) : (

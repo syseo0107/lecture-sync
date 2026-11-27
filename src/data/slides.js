@@ -9,6 +9,10 @@
 //   studentContent 수강생 모바일 화면에 보여줄 상세 설명과 복사용 프롬프트 (블록 배열)
 //   hostNote       강사만 보는 발표 대본 (hostNotes.js 에 모아 두었다)
 //   source         (선택) 수치의 출처. 강사 화면 왼쪽 아래에 작게 표시된다
+//   icon           (선택) cards·steps·stats·levels·cycle·timeline 항목에 붙이는 아이콘 이름 (lib/icons.jsx)
+//   photo          (선택) { src, alt }. public/photos 의 사진을 강사 화면 오른쪽에 크게 보여준다
+//   section        (선택) { label, sub, timer, tone } 이 있으면 어두운 구간 표지로 그린다. timer 는 분 단위 카운트다운
+//   cover          (선택) true 면 표지로 그린다. subtitle, teacher 를 함께 쓴다. 표지가 아닌 슬라이드는 오른쪽 위에 학생 접속 QR 이 늘 붙는다
 //
 // hostContent 블록 종류 (components/HostBlocks.jsx)
 //   cards    { items: [{ tag, title, desc }], cols }             대등한 항목 카드
@@ -34,29 +38,29 @@
 import { hostNotes } from './hostNotes.js'
 
 const SRC_KEDI = '교육부·한국교육개발원, 2024년 직업계고 졸업자 취업통계 (2024-11-07 발표)'
-const SRC_FKI = '한국경제인협회, AI 시대 신입인재 역량 인식조사 (2025-11-10 발표). 매출 상위 1,000대 기업 중 200개사 대상'
+const SRC_FKI = '한국경제인협회, AI 시대 신입인재 역량 인식조사 (2026-11-10 발표). 매출 상위 1,000대 기업 중 200개사 대상'
 const SRC_BOK = '한국은행 BOK 이슈노트, AI의 빠른 확산과 생산성 효과 (2025-08-18 발표). 전체 취업자 대상'
 
 const PRIVACY = {
   type: 'callout',
   tone: 'warn',
   title: 'AI에 넣지 않는 것',
-  text: '이름, 전화번호, 주소, 학번은 넣지 않아요. 소속은 "OO학교 2학년"처럼 뭉뚱그려 적으면 돼요.',
+  text: '이름, 전화번호, 주소, 학번은 넣지 않아요. 소속은 "경북에 있는 직업계고 2학년"처럼 뭉뚱그려 적으면 돼요.',
 }
 
 const ROADMAP = [
-  { label: '2학년 겨울방학', desc: 'AI 도구 익히기\n자격증 준비 시작', weight: 3 },
-  { label: '3학년 1학기', desc: '직무 좁히기\n자기소개서 첫 버전', weight: 5 },
-  { label: '여름방학', desc: '현장실습으로\n경험 쌓기', weight: 2.4 },
-  { label: '3학년 2학기', desc: '채용 공고 찾기\n면접 연습', weight: 4 },
-  { label: '취업 전', desc: '서류와 면접\n준비 마무리', weight: 2.4 },
+  { icon: 'Snowflake', label: '2학년 겨울방학', desc: 'AI 도구 익히기\n자격증 준비 시작', weight: 3 },
+  { icon: 'BookOpen', label: '3학년 1학기', desc: '직무 좁히기\n자기소개서 첫 버전', weight: 5 },
+  { icon: 'Sun', label: '여름방학', desc: '현장실습으로\n경험 쌓기', weight: 2.4 },
+  { icon: 'Search', label: '3학년 2학기', desc: '채용 공고 찾기\n면접 연습', weight: 4 },
+  { icon: 'Flag', label: '취업 전', desc: '서류와 면접\n준비 마무리', weight: 2.4 },
 ]
 
 const PROMPT_FORMULA = '너는 [역할]이야.\n나는 [상황]이야.\n[요청]을 해 줘.\n[조건]으로 써 줘.'
 
-const PROMPT_A = `너는 취업 담당자 역할을 해 줘. 나는 OO학교 2학년, 사무행정(또는 관련 전공)이라고만 적어줘. 아래 내 경험 4질문을 보고 1) 1분 자기소개(약 150~200자, 한 단락) 초안 하나와 2) 자기소개서 첫 문단(3~5문장) 초안 하나를 만들어줘.
+const PROMPT_A = `너는 취업 담당자 역할을 해 줘. 나는 경북에 있는 직업계고 2학년이고, 전공은 [내 전공]이야. 아래 내 경험 네 가지를 보고 1) 1분 자기소개(약 150~200자, 한 단락) 초안 하나와 2) 자기소개서 첫 문단(3~5문장) 초안 하나를 만들어줘.
 
-내 경험 4질문:
+내 경험 네 가지:
 Q1 활동(가장 열심히 한 활동): [여기에 활동 간단히 적기]
 Q2 그때의 어려움: [짧게 적기]
 Q3 어떻게 해결했는지: [짧게 적기]
@@ -80,7 +84,7 @@ const PROMPT_QUESTIONS =
 const PROMPT_ANSWER =
   '면접 질문: [질문 붙여넣기]\n내 답변: [내가 쓴 답변 한두 줄]\n\n이 답변을 더 자연스럽게 고쳐 줘. 말하는 것처럼.\n내가 말하지 않은 내용은 넣지 마.'
 
-const PROMPT_B = `너는 취업 상담사 역할을 해 줘. 나는 OO학교 2학년으로, 졸업 후 바로 취업을 목표로 하고 있어. 내가 선호하는 직무(예: 사무직 / 매장 판매 / 생산관리 등)는 [선호 직무 입력]으로 적어줘.
+const PROMPT_B = `너는 취업 상담사 역할을 해 줘. 나는 경북에 있는 직업계고 2학년이고, 졸업 후 바로 취업하는 게 목표야. 내가 가고 싶은 직무는 [가고 싶은 직무]야. (예: 사무직, 매장 판매, 생산관리)
 
 아래 5단계(2학년 겨울방학 → 3학년 1학기 → 여름방학 → 3학년 2학기 → 취업 전)에 대해 '내가 실제로 할 수 있는 구체적인 한 가지 행동'을 단계별로 제안해줘. 각 제안은 한 줄로, 실행 가능하고 측정 가능한 행동으로 적어줘(예: '자격증 교재 한 권 끝내기(하루 20분씩)', '이력서 첫번째 항목 초안 작성', '모의 면접 1회 참여').
 
@@ -93,7 +97,39 @@ const PROMPT_B = `너는 취업 상담사 역할을 해 줘. 나는 OO학교 2�
 이제 5단계와 오늘 저녁 할 한 가지를 한 줄씩 제안해줘.`
 
 export const slides = [
+  // ───────────── 표지 ─────────────
+  // cover: true 인 슬라이드는 강사 화면에서 표지 모양(제목 + 큰 접속 QR)으로 그린다. hostContent 는 쓰지 않는다
+  {
+    id: 'S00',
+    cover: true,
+    kicker: '경주여자정보고등학교 2학년 · 2026. 11. 30.',
+    title: 'AI 취업 특강',
+    subtitle: 'AI와 함께 만드는 나의 첫 취업 준비',
+    teacher: '서승연 선생님',
+    hostContent: [],
+    studentContent: [
+      { type: 'p', text: '반가워요! 오늘 두 시간 동안 이 화면을 보면서 함께 따라와요.' },
+      {
+        type: 'callout',
+        tone: 'info',
+        title: '이 화면 사용법',
+        text: '우측 상단 [화면 동기화] 버튼을 켜 두면 선생님 화면과 같은 위치의 화면을 볼 수 있어요. 앞 내용을 다시 보고 싶을 때는 스위치를 잠시 끄면 돼요.',
+      },
+    ],
+    hostNote:
+      '(학생들이 들어오는 동안 이 화면을 띄워 두세요. 화면의 QR을 찍으면 학생 폰에 같은 내용이 열려요.)\n\n안녕하세요, 오늘 AI 취업 특강을 함께할 서승연이에요. 시작하기 전에 화면의 QR을 폰 카메라로 찍어 주세요. 오늘 수업 내용이 여러분 폰에 그대로 따라 나와요. 모두 열렸으면 시작할게요.',
+  },
   // ───────────── 1교시 ─────────────
+  {
+    id: 'P1',
+    section: { label: '1교시 · 50분', sub: '채용 시장 · 직무별 AI 활용 · 프롬프트 기초' },
+    title: 'AI 쓸 줄 아는 신입이\n점점 중요해져요',
+    hostContent: [],
+    studentContent: [
+      { type: 'p', text: '1교시에는 채용 시장이 어떻게 바뀌고 있는지 보고, AI에게 일을 시키는 방법을 배워요.' },
+    ],
+    hostNote: '(1교시 시작 화면이에요. 바로 다음 장으로 넘어가며 인사하면 돼요.)',
+  },
   {
     id: 'S01',
     kicker: '1교시 · 시작',
@@ -102,9 +138,9 @@ export const slides = [
       {
         type: 'cards',
         items: [
-          { tag: '결과물 1', title: '1분 자기소개 초안', desc: '내 경험을 재료로\nAI와 함께 만들어요.' },
-          { tag: '결과물 2', title: '자기소개서 첫 문단', desc: 'AI 초안을 내 말로 고쳐 봐요.' },
-          { tag: '결과물 3', title: '나만의 취업 로드맵', desc: '겨울방학부터 취업 전까지 할 일.' },
+          { tag: '결과물 1', icon: 'Mic', title: '1분 자기소개 초안', desc: '내 경험을 재료로\nAI와 함께 만들어요.' },
+          { tag: '결과물 2', icon: 'FileText', title: '자기소개서 첫 문단', desc: 'AI 초안을 내 말로 고쳐 봐요.' },
+          { tag: '결과물 3', icon: 'Map', title: '나만의 취업 로드맵', desc: '겨울방학부터 취업 전까지 할 일.' },
         ],
       },
       { type: 'lead', text: '화면의 QR을 찍으면 내 폰에서 같은 내용을 볼 수 있어요.' },
@@ -112,12 +148,6 @@ export const slides = [
     studentContent: [
       { type: 'p', text: '오늘 두 시간이 끝나면 아래 세 가지가 여러분 손에 남아요.' },
       { type: 'steps', items: ['1분 자기소개 초안', '자기소개서 첫 문단', '나만의 취업 로드맵'] },
-      {
-        type: 'callout',
-        tone: 'info',
-        title: '이 화면 사용법',
-        text: '우측 상단 [화면 동기화] 버튼을 켜 두면 선생님 화면과 같은 위치의 화면을 볼 수 있어요. 앞 내용을 다시 보고 싶을 때는 스위치를 잠시 끄면 돼요.',
-      },
       { type: 'p', text: '먼저 옆 친구와 10초만 이야기해 봐요. AI를 써 본 적이 있다면 어디에 썼나요?' },
     ],
     hostNote: hostNotes.S01,
@@ -131,9 +161,9 @@ export const slides = [
       {
         type: 'stats',
         items: [
-          { value: '52.3%', label: '취업률', note: '졸업생 열 명 중 다섯 명 이상' },
-          { value: '34.5%', label: '300인 이상 사업장 비중', note: '3년 연속 상승' },
-          { value: '82.2%', label: '1차 유지취업률', note: '1년 뒤에도 같은 직장' },
+          { value: '52.3%', icon: 'Briefcase', label: '취업률', note: '취업을 준비한 졸업생 열 명 중 다섯 명 이상' },
+          { value: '34.5%', icon: 'Building2', label: '300인 이상 사업장 비중', note: '3년 연속 상승' },
+          { value: '82.2%', icon: 'CalendarCheck', label: '1차 유지취업률', note: '1년 뒤에도 같은 직장' },
         ],
       },
     ],
@@ -142,7 +172,7 @@ export const slides = [
       {
         type: 'list',
         items: [
-          '취업률 52.3%: 졸업생 열 명 중 다섯 명 넘게 취업해요.',
+          '취업률 52.3%: 취업을 준비한 졸업생 열 명 중 다섯 명 넘게 취업해요.',
           '300인 이상 사업장 비중 34.5%: 규모 있는 곳에 취업하는 비율이 3년 연속 올랐어요.',
           '1차 유지취업률 82.2%: 다음 장에서 자세히 볼게요.',
         ],
@@ -177,6 +207,7 @@ export const slides = [
   },
   {
     id: 'S04',
+    photo: { src: 'photos/office.jpg', alt: '노트북으로 일하는 손' },
     kicker: '1교시 · 기업의 기대',
     title: '기업 열 곳 중 여덟 곳은\n신입의 AI 활용이 더 늘 것으로 봐요',
     source: SRC_FKI,
@@ -184,8 +215,8 @@ export const slides = [
       {
         type: 'stats',
         items: [
-          { value: '39.0%', label: '지금', note: '신입 채용에서 AI 역량을 중요하게 본다' },
-          { value: '82.5%', label: '앞으로 3년', note: '신입의 AI 활용 수준이 높아질 것' },
+          { value: '39.0%', icon: 'Clock', label: '지금', note: '신입 채용에서 AI 역량을 중요하게 본다' },
+          { value: '82.5%', icon: 'TrendingUp', label: '앞으로 3년', note: '신입의 AI 활용 수준이 높아질 것' },
         ],
       },
       { type: 'lead', text: '큰 기업 기준의 조사예요. 작은 회사는 다를 수 있어요.' },
@@ -214,23 +245,23 @@ export const slides = [
     id: 'S05',
     kicker: '1교시 · 기업의 기대',
     title: '기업이 바라는 AI 실력은\n코딩이 아니라 검색·요약·초안이에요',
-    source: '한국경제인협회 인식조사 (2025-11-10 발표) · 한국은행 BOK 이슈노트 (2025-08-18 발표)',
+    source: '한국경제인협회 인식조사 (2026-11-10 발표) · 한국은행 BOK 이슈노트 (2025-08-18 발표)',
     hostContent: [
       {
         type: 'levels',
         note: '기업의 67.5%가 기대하는 범위',
         items: [
-          { tag: '1단계', label: '검색 · 요약', desc: '찾고 줄이기', on: true },
-          { tag: '2단계', label: '초안 작성', desc: '글의 첫 버전 뽑기', on: true },
-          { tag: '3단계', label: '결과물 산출', desc: '쓸 수 있는 형태로', on: true },
+          { tag: '1단계', icon: 'Search', label: '검색 · 요약', desc: '찾고 줄이기', on: true },
+          { tag: '2단계', icon: 'PenLine', label: '초안 작성', desc: '글의 첫 버전 뽑기', on: true },
+          { tag: '3단계', icon: 'Package', label: '결과물 산출', desc: '쓸 수 있는 형태로', on: true },
         ],
       },
-      { type: 'lead', text: '18~29세 취업자의 67.5%는 이미 업무에 AI를 쓰고 있어요. (한국은행)' },
+      { type: 'lead', text: '일하는 18~29세 청년의 67.5%는 이미 생성형 AI를 쓰고 있어요. (한국은행)' },
     ],
     studentContent: [
       { type: 'p', text: '기업이 바라는 AI 실력은 프로그래밍이 아니에요. 검색하고, 요약하고, 초안을 뽑는 정도예요. 오늘 연습하는 게 바로 그거예요.' },
       { type: 'steps', items: ['검색 · 요약: 필요한 것을 찾고 줄이기', '초안 작성: 글의 첫 버전 뽑기', '결과물 산출: 바로 쓸 수 있는 형태로 만들기'] },
-      { type: 'p', text: '한국은행 조사에서는 18~29세 취업자의 67.5%가 이미 업무에 AI를 쓰고 있었어요. 경력이 짧을수록 AI의 도움을 크게 받는 경향도 있었어요.' },
+      { type: 'p', text: '한국은행 조사에서는 일하는 18~29세 청년의 67.5%가 이미 생성형 AI를 쓰고 있었어요. 경력이 짧을수록 AI의 도움을 크게 받는 경향도 있었어요.' },
       { type: 'callout', tone: 'info', title: '읽을 때 참고해요', text: '두 조사 모두 고졸 채용만 따로 본 것은 아니에요. 경향일 뿐이고, 누구에게나 보장되는 결과는 아니에요.' },
       { type: 'source', text: `${SRC_FKI} / ${SRC_BOK}` },
     ],
@@ -244,9 +275,9 @@ export const slides = [
       {
         type: 'cards',
         items: [
-          { tag: '문서 · 이메일', title: '초안을 5초 만에', desc: '고객 안내 메일, 보고서 첫 문단' },
-          { tag: '엑셀 · 데이터', title: '함수 대신 말로', desc: '표 정리, 요약, 어떤 함수를 쓸지 묻기' },
-          { tag: 'SNS 콘텐츠', title: '한 달 치 주제를 한 번에', desc: '게시글 아이디어 20~30개' },
+          { tag: '문서 · 이메일', icon: 'FileText', title: '첫 초안을 금방', desc: '고객 안내 메일, 보고서 첫 문단' },
+          { tag: '엑셀 · 데이터', icon: 'Sheet', title: '함수 대신 말로', desc: '표 정리, 요약, 어떤 함수를 쓸지 묻기' },
+          { tag: 'SNS 콘텐츠', icon: 'Megaphone', title: '한 달 치 주제를 한 번에', desc: '게시글 아이디어 20~30개' },
         ],
       },
     ],
@@ -267,14 +298,14 @@ export const slides = [
     id: 'S07',
     kicker: '1교시 · 직무별 활용 2/2',
     title: '큰 기업들은 고객 응대와 서류 검토에 이미 AI를 쓰고 있어요',
-    source: '기업 사례를 모은 블로그 자료(2차 인용). 수치는 각 회사의 공식 발표와 다를 수 있음',
+    source: '언론 보도: 머니투데이(LG CNS, 2026-04), 이투데이·CIO Korea(LG유플러스). SKT는 사례만 소개',
     hostContent: [
       {
         type: 'cards',
         items: [
-          { tag: '고객센터 · SKT', title: '답변 초안은 AI가', desc: '상담원은 확인하고 다듬어요.' },
-          { tag: '채용 · LG CNS', title: '서류 검토 시간 38% 감소', desc: 'AI 도입 이후' },
-          { tag: '챗봇 · LG유플러스', title: '응대 시간 60% 감소', desc: '해외 로밍 문의' },
+          { tag: '고객센터 · SKT', icon: 'Headset', title: '답변 초안은 AI가', desc: '상담원은 확인하고 다듬어요.' },
+          { tag: '채용 · LG CNS', icon: 'FileSearch', title: '서류 검토 시간 38% 감소', desc: 'AI 도입 이후' },
+          { tag: '챗봇 · LG유플러스', icon: 'Timer', title: '가입 절차 60% 단축', desc: '로밍 가입 10단계 → 4단계' },
         ],
       },
       { type: 'lead', text: 'AI가 사람을 대신하는 게 아니라, 사람이 더 빨리 잘하도록 도와요.' },
@@ -286,17 +317,17 @@ export const slides = [
         items: [
           'SKT 고객센터: 고객 답변의 초안을 AI가 먼저 뽑고, 상담원이 확인하고 다듬어요.',
           'LG CNS 채용: AI 도입 이후 서류 검토 시간이 38% 줄었어요.',
-          'LG유플러스 로밍 챗봇: 고객 응대 시간이 60% 줄었어요.',
+          'LG유플러스 로밍 챗봇: 로밍 가입 절차가 10단계에서 4단계로 줄었어요.',
         ],
       },
-      { type: 'source', text: '기업 사례를 모은 블로그 자료(2차 인용). 수치는 각 회사의 공식 발표와 다를 수 있어요.' },
+      { type: 'source', text: '언론 보도: 머니투데이(LG CNS), 이투데이·CIO Korea(LG유플러스). 회사가 밝힌 수치라 측정 방법은 공개되지 않았어요.' },
     ],
-    hostNote: `${hostNotes.S07}\n\n[강사 메모]\n이 장의 수치(38%, 60%)는 기업 블로그가 정리한 2차 자료에서 온 것입니다. 수업 전에 원문을 확인하고, 확인이 안 되면 수치 없이 사례만 소개하세요.`,
+    hostNote: `${hostNotes.S07}\n\n[선생님 메모]\nLG CNS 38%: 머니투데이 2026-04-07 보도(채용 에이전틱 AI 도입 후 서류 검토 시간 약 38% 감소). LG유플러스 60%: 이투데이·CIO Korea 보도(로밍 챗봇에 LLM 도입, 가입 10단계 → 4단계). 둘 다 회사 발표를 옮긴 기사예요.`,
   },
   {
     id: 'S08',
     kicker: '1교시 · 짝 활동 1분',
-    title: 'AI는 내가 가고 싶은 직무에 이미 붙어 있어요',
+    title: '내가 가고 싶은 직무에도\nAI를 쓰는 순간이 있어요',
     hostContent: [
       {
         type: 'match',
@@ -310,7 +341,7 @@ export const slides = [
       { type: 'p', text: '옆 친구와 두 가지만 이야기해 봐요.' },
       { type: 'steps', items: ['내가 관심 있는 직무는 무엇인가요?', '그 직무에서 AI를 어느 순간에 쓸 수 있을까요?'] },
       { type: 'callout', tone: 'info', title: '이렇게 말하면 돼요', text: '"나는 사무행정 쪽으로 가고 싶은데, 거래처에 보낼 메일 초안을 뽑는 데 쓸 것 같아."' },
-      { type: 'p', text: '방금 떠올린 장면을 기억해 두세요. 2교시 실습에서 직접 써 볼 거예요.' },
+      { type: 'p', text: '방금 떠올린 장면을 기억해 두세요. 잠시 뒤 미니 실습에서 직접 써 볼 거예요.' },
     ],
     hostNote: hostNotes.S08,
   },
@@ -323,10 +354,10 @@ export const slides = [
         type: 'steps',
         joiner: '+',
         items: [
-          { label: '역할', desc: '"너는 ~야"' },
-          { label: '상황', desc: '"나는 ~야"' },
-          { label: '요청', desc: '"~해 줘"' },
-          { label: '조건', desc: '"~하게"' },
+          { icon: 'UserRound', label: '역할', desc: '"너는 ~야"' },
+          { icon: 'MapPin', label: '상황', desc: '"나는 ~야"' },
+          { icon: 'MessageSquare', label: '요청', desc: '"~해 줘"' },
+          { icon: 'ListChecks', label: '조건', desc: '"~하게"' },
         ],
       },
       {
@@ -362,9 +393,9 @@ export const slides = [
       {
         type: 'cards',
         items: [
-          { tag: '규칙 1', title: '개인정보는 넣지 않아요', desc: '이름 · 전화번호 · 주소 · 학번' },
-          { tag: '규칙 2', title: '사실은 직접 확인해요', desc: 'AI는 틀린 내용도\n자신 있게 말해요.' },
-          { tag: '규칙 3', title: '내 말로 고쳐요', desc: '그대로 내면\n내 목소리가 사라져요.' },
+          { tag: '규칙 1', icon: 'Lock', title: '개인정보는 넣지 않아요', desc: '이름 · 전화번호 · 주소 · 학번' },
+          { tag: '규칙 2', icon: 'SearchCheck', title: '사실은 직접 확인해요', desc: 'AI는 틀린 내용도\n자신 있게 말해요.' },
+          { tag: '규칙 3', icon: 'PenLine', title: '내 말로 고쳐요', desc: '그대로 내면\n내 목소리가 사라져요.' },
         ],
       },
       { type: 'lead', tone: 'warn', text: '오늘 실습에서도 이 세 가지를 그대로 지켜요.' },
@@ -417,12 +448,11 @@ export const slides = [
       {
         type: 'cards',
         items: [
-          { tag: '하나', title: '채용 시장은 움직여요', desc: '취업률 52.3%,\n큰 사업장 비중 3년 연속 상승' },
-          { tag: '둘', title: '기업은 AI 활용을 봐요', desc: '바라는 수준은 검색 · 요약 · 초안' },
-          { tag: '셋', title: 'AI는 네 칸으로 시켜요', desc: '역할 + 상황 + 요청 + 조건' },
+          { tag: '하나', icon: 'TrendingUp', title: '채용 시장은 움직여요', desc: '취업률 52.3%,\n큰 사업장 비중 3년 연속 상승' },
+          { tag: '둘', icon: 'Building2', title: '기업은 AI 활용을 봐요', desc: '바라는 수준은 검색 · 요약 · 초안' },
+          { tag: '셋', icon: 'Grid2x2', title: 'AI는 네 칸으로 시켜요', desc: '역할 + 상황 + 요청 + 조건' },
         ],
       },
-      { type: 'lead', tone: 'warn', text: '쉬는 시간 10분. 14:30에 다시 시작해요.' },
     ],
     studentContent: [
       { type: 'steps', items: ['채용 시장은 움직이고 있어요.', '기업은 AI 활용 능력을 점점 더 보고 있어요.', 'AI에게는 네 칸으로 일을 시켜요: 역할, 상황, 요청, 조건.'] },
@@ -431,20 +461,42 @@ export const slides = [
     hostNote: hostNotes.S12,
   },
 
+  {
+    id: 'B1',
+    section: { label: '쉬는 시간', sub: '14:30에 2교시를 시작해요' },
+    title: '10분 쉬어요',
+    hostContent: [],
+    studentContent: [
+      { type: 'callout', tone: 'info', title: '쉬는 시간 10분', text: '14:30에 다시 시작해요. 2교시에는 자기소개와 로드맵을 직접 만들어요.' },
+    ],
+    hostNote: '(쉬는 시간 동안 띄워 두는 화면이에요.)',
+  },
+
   // ───────────── 2교시 ─────────────
   {
+    id: 'P2',
+    section: { label: '2교시 · 60분', sub: '실습 A 자기소개 · 면접 준비 · 실습 B 로드맵' },
+    title: '이제 내 이야기로\n직접 만들어요',
+    hostContent: [],
+    studentContent: [
+      { type: 'p', text: '2교시에는 내 경험으로 자기소개를 만들고, 취업까지의 로드맵을 직접 적어요.' },
+    ],
+    hostNote: '(2교시 시작 화면이에요. 학생들이 자리에 앉으면 다음 장으로 넘어가요.)',
+  },
+  {
     id: 'S13',
+    photo: { src: 'photos/writing.jpg', alt: '노트에 글을 쓰는 학생' },
     kicker: '2교시 · 시작',
     title: '지금부터 자기소개와 로드맵을 직접 만들어요',
     hostContent: [
       {
         type: 'cards',
         items: [
-          { tag: '실습 A · 20분', title: '1분 자기소개와 자기소개서 첫 문단', desc: '내 경험을 재료로' },
-          { tag: '실습 B · 13분', title: '나만의 취업 로드맵', desc: '단계마다 할 일 한 가지' },
+          { tag: '실습 A · 20분', icon: 'Mic', title: '1분 자기소개와 자기소개서 첫 문단', desc: '내 경험을 재료로' },
+          { tag: '실습 B · 13분', icon: 'Map', title: '나만의 취업 로드맵', desc: '단계마다 할 일 한 가지' },
         ],
       },
-      { type: 'lead', tone: 'warn', text: '이름 · 전화번호 · 주소 · 학번은 AI에 넣지 않아요. "고2 사무행정 전공"처럼 써요.' },
+      { type: 'lead', tone: 'warn', text: '이름 · 전화번호 · 주소 · 학번은 AI에 넣지 않아요. "경북에 있는 직업계고 2학년"처럼 써요.' },
     ],
     studentContent: [
       { type: 'p', text: '2교시는 실습이 중심이에요. 두 가지를 직접 만들어요.' },
@@ -483,10 +535,10 @@ export const slides = [
         type: 'cards',
         cols: 2,
         items: [
-          { tag: 'Q1', title: '가장 열심히 한 활동은?', desc: '동아리 · 프로젝트 · 아르바이트 · 자격증' },
-          { tag: 'Q2', title: '어떤 어려움이 있었나요?', desc: '막혔던 순간 하나' },
-          { tag: 'Q3', title: '어떻게 해결했나요?', desc: '혼자든, 도움을 받았든' },
-          { tag: 'Q4', title: '무엇을 배웠나요?', desc: '그 경험이 남긴 것' },
+          { tag: 'Q1', icon: 'Star', title: '가장 열심히 한 활동은?', desc: '동아리 · 프로젝트 · 아르바이트 · 자격증' },
+          { tag: 'Q2', icon: 'Mountain', title: '어떤 어려움이 있었나요?', desc: '막혔던 순간 하나' },
+          { tag: 'Q3', icon: 'Lightbulb', title: '어떻게 해결했나요?', desc: '혼자든, 도움을 받았든' },
+          { tag: 'Q4', icon: 'Sprout', title: '무엇을 배웠나요?', desc: '그 경험이 남긴 것' },
         ],
       },
     ],
@@ -537,7 +589,7 @@ export const slides = [
     hostContent: [
       {
         type: 'timebox',
-        goal: '자기소개서 첫 문단(3~5문장)을 받아 내 말로 고치기',
+        goal: '자기소개서 첫\u00A0문단(3~5문장)\u2060을 받아 내 말로 고치기',
         parts: [
           { label: '받아서 고치기', min: 8 },
           { label: '고치기 전과 후 비교', min: 2 },
@@ -546,9 +598,9 @@ export const slides = [
       {
         type: 'steps',
         items: [
-          { label: '안 쓰는 단어', desc: '내 말투로 바꾸기' },
-          { label: '어색한 표현', desc: '소리 내어 읽고 고치기' },
-          { label: '사실과 다른 내용', desc: '지우기' },
+          { icon: 'Type', label: '안 쓰는 단어', desc: '내 말투로 바꾸기' },
+          { icon: 'MessageCircleQuestion', label: '어색한 표현', desc: '소리 내어 읽고 고치기' },
+          { icon: 'CircleAlert', label: '사실과 다른 내용', desc: '지우기' },
         ],
       },
     ],
@@ -563,6 +615,7 @@ export const slides = [
   },
   {
     id: 'S18',
+    photo: { src: 'photos/interview.jpg', alt: '면접 자리에서 악수하는 두 사람' },
     kicker: '2교시 · 면접 준비 · 2분',
     title: '내 초안을 주면 AI가 면접 질문을 미리 뽑아 줘요',
     hostContent: [
@@ -594,7 +647,7 @@ export const slides = [
     hostContent: [
       {
         type: 'cycle',
-        items: [{ label: 'AI가 질문' }, { label: '내가 답변 쓰기' }, { label: 'AI가 다듬기' }],
+        items: [{ icon: 'Bot', label: 'AI가 질문' }, { icon: 'PenLine', label: '내가 답변 쓰기' }, { icon: 'Sparkles', label: 'AI가 다듬기' }],
         caution: { title: '마지막 단계', text: 'AI가 다듬은 답을\n그대로 외우지 않고\n내 말투로 바꿔요.' },
       },
     ],
@@ -602,6 +655,7 @@ export const slides = [
       { type: 'steps', items: ['질문 하나 고르기', '내 답변을 한두 줄로 먼저 쓰기', 'AI에게 더 자연스럽게 고쳐 달라고 하기', '나온 답을 내 말투로 한 번 더 바꾸기'] },
       { type: 'prompt', label: '답변 다듬기 프롬프트', text: PROMPT_ANSWER },
       { type: 'callout', tone: 'warn', title: '그대로 외우지 않아요', text: '면접장에서 AI 말투로 말하면 오히려 어색해요. 꼭 내 말투로 바꿔 보세요.' },
+      { type: 'callout', tone: 'info', title: '3분 안에 다 못 해도 괜찮아요', text: '질문 하나만 해 봐도 충분해요. 남은 건 집에서 마저 해요.' },
     ],
     hostNote: hostNotes.S19,
   },
@@ -625,24 +679,6 @@ export const slides = [
       { type: 'callout', tone: 'info', title: '참고해요', text: '자격증 시험과 현장실습 일정은 학교마다 달라요. 담임 선생님이나 취업 담당 선생님께 확인해 보세요.' },
     ],
     hostNote: hostNotes.S20,
-  },
-  {
-    id: 'S21',
-    kicker: '2교시 · 로드맵',
-    title: '큰 계획보다 오늘 저녁에 할 한 가지가 먼저예요',
-    hostContent: [
-      {
-        type: 'fill',
-        prefix: '오늘 저녁, 내가 할 한 가지는',
-        examples: ['초안의 어색한 표현 하나 고치기', '경험을 더 구체적으로 적어 넣기', '예상 질문 하나에 답 써 보기'],
-      },
-    ],
-    studentContent: [
-      { type: 'p', text: '거창할 필요 없어요. 오늘 안에 할 수 있는 작은 것 하나만 정해 봐요.' },
-      { type: 'list', items: ['초안을 다시 읽고 어색한 표현 하나 고치기', '아르바이트나 동아리 경험을 더 구체적으로 적어 넣기', '오늘 나온 예상 면접 질문 하나에 답 써 보기'] },
-      { type: 'callout', tone: 'info', title: '짝에게 말해 봐요', text: '옆 친구에게 "나 오늘 저녁에 이거 할 거야" 한마디만 해 보세요.' },
-    ],
-    hostNote: hostNotes.S21,
   },
   {
     id: 'S22',
@@ -691,6 +727,25 @@ export const slides = [
       { type: 'callout', tone: 'info', title: '로드맵은 계속 바뀌어요', text: '오늘 적은 것은 완성본이 아니라 출발점이에요.' },
     ],
     hostNote: hostNotes.S23,
+  },
+  {
+    id: 'S21',
+    photo: { src: 'photos/notebook.jpg', alt: '책상 위에 펼쳐 둔 공책과 펜' },
+    kicker: '2교시 · 오늘 저녁',
+    title: '큰 계획보다 오늘 저녁에 할 한 가지가 먼저예요',
+    hostContent: [
+      {
+        type: 'fill',
+        prefix: '오늘 저녁,\n내가 할 한\u00A0가지는',
+        examples: ['초안의 어색한 표현 하나 고치기', '경험을 더 구체적으로 적어 넣기', '예상 질문 하나에 답 써 보기'],
+      },
+    ],
+    studentContent: [
+      { type: 'p', text: '거창할 필요 없어요. 오늘 안에 할 수 있는 작은 것 하나만 정해 봐요.' },
+      { type: 'list', items: ['초안을 다시 읽고 어색한 표현 하나 고치기', '아르바이트나 동아리 경험을 더 구체적으로 적어 넣기', '오늘 나온 예상 면접 질문 하나에 답 써 보기'] },
+      { type: 'callout', tone: 'info', title: '짝에게 말해 봐요', text: '옆 친구에게 "나 오늘 저녁에 이거 할 거야" 한마디만 해 보세요.' },
+    ],
+    hostNote: hostNotes.S21,
   },
   {
     id: 'S24',
