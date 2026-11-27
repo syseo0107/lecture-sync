@@ -5,8 +5,13 @@
     "lecture": {
       "currentSlide": {
         ".read": true,
-        ".write": true,
+        ".write": "newData.parent().child('auth').child('여기에_강사_비밀번호').val() === now",
         ".validate": "newData.isNumber() && newData.val() >= 0 && newData.val() < 200"
+      },
+      "auth": {
+        "$key": {
+          ".write": "$key === '여기에_강사_비밀번호' && newData.val() === now"
+        }
       }
     }
   }

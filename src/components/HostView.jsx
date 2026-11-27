@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useState } from 'react'
 import { QRCodeSVG } from 'qrcode.react'
 import { slides } from '../data/slides.js'
-import { isLive, publishSlide, useHostSlide } from '../lib/sync.js'
+import { isLive, isValidPin, publishSlide, useHostSlide } from '../lib/sync.js'
 import HostBlocks from './HostBlocks.jsx'
 
 const LAST = slides.length - 1
@@ -22,29 +22,94 @@ function BarButton({ onClick, active, children, title, disabled }) {
   )
 }
 
+const PIN_KEY = 'lecture-host-pin'
+
+/** 강사 비밀번호 입력 화면. 비밀번호는 이 탭을 닫을 때까지만 기억한다. */
+function HostGate({ slideIndex, onPass }) {
+  const [pin, setPin] = useState('')
+  const [state, setState] = useState('idle') // idle | checking | wrong | invalid
+
+  const submit = async (e) => {
+    e.preventDefault()
+    if (!isValidPin(pin)) {
+      setState('invalid')
+      return
+    }
+    setState('checking')
+    try {
+      // 지금 저장된 번호를 그대로 다시 써 보는 것으로 비밀번호를 확인한다.
+      const { locked } = await publishSlide(slideIndex, pin)
+      onPass(pin, locked)
+    } catch {
+      setState('wrong')
+    }
+  }
+
+  return (
+    <div className="grid h-dvh place-items-center bg-night px-6 text-white">
+      <form onSubmit={submit} className="w-full max-w-sm">
+        <h1 className="font-display text-2xl font-extrabold">강사용 화면</h1>
+        <p className="mt-2 text-sm text-white/70">슬라이드를 넘기려면 강사 비밀번호가 필요합니다.</p>
+        <input
+          type="password"
+          value={pin}
+          onChange={(e) => setPin(e.target.value)}
+          autoFocus
+          autoComplete="off"
+          aria-label="강사 비밀번호"
+          placeholder="강사 비밀번호"
+          className="mt-5 w-full rounded-xl border border-white/20 bg-white/10 px-4 py-3 text-lg outline-none focus:border-accent"
+        />
+        {state === 'wrong' && <p className="mt-2 text-sm text-red-300">비밀번호가 맞지 않습니다.</p>}
+        {state === 'invalid' && (
+          <p className="mt-2 text-sm text-red-300">4자 이상이어야 하고, 공백과 . $ # [ ] / 는 쓸 수 없습니다.</p>
+        )}
+        <button
+          type="submit"
+          disabled={state === 'checking'}
+          className="mt-4 w-full rounded-xl bg-accent py-3 font-semibold disabled:opacity-50"
+        >
+          {state === 'checking' ? '확인 중' : '들어가기'}
+        </button>
+        <p className="mt-4 text-xs leading-relaxed text-white/50">수강생은 이 주소가 아니라 QR로 안내하는 주소를 씁니다.</p>
+      </form>
+    </div>
+  )
+}
+
 export default function HostView() {
   const { index: saved, connected } = useHostSlide(LAST)
   const [current, setCurrent] = useState(null)
   const [showNote, setShowNote] = useState(false)
   const [showQr, setShowQr] = useState(false)
   const [writeError, setWriteError] = useState(false)
+  // 데모 모드에는 지킬 DB 가 없으므로 비밀번호를 묻지 않는다.
+  const [pin, setPin] = useState(() => (isLive ? sessionStorage.getItem(PIN_KEY) : ''))
+  const [locked, setLocked] = useState(true)
 
   // 새로 고침해도 마지막으로 보던 슬라이드에서 이어간다.
   useEffect(() => {
     if (current === null && saved !== null) setCurrent(saved)
   }, [saved, current])
 
-  const go = useCallback((next) => {
-    const target = Math.min(Math.max(next, 0), LAST)
-    setCurrent(target)
-    publishSlide(target)
-      .then(() => setWriteError(false))
-      .catch(() => setWriteError(true))
-  }, [])
+  const go = useCallback(
+    (next) => {
+      const target = Math.min(Math.max(next, 0), LAST)
+      setCurrent(target)
+      publishSlide(target, pin)
+        .then((result) => {
+          setWriteError(false)
+          setLocked(result.locked)
+        })
+        .catch(() => setWriteError(true))
+    },
+    [pin],
+  )
 
   useEffect(() => {
     const onKey = (e) => {
-      if (current === null || e.metaKey || e.ctrlKey || e.altKey) return
+      // 비밀번호 입력 화면에서는 단축키를 받지 않는다
+      if (current === null || (isLive && !pin) || e.metaKey || e.ctrlKey || e.altKey) return
       if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
         e.preventDefault()
         go(current + 1)
@@ -64,10 +129,23 @@ export default function HostView() {
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [current, go])
+  }, [current, go, pin])
 
   if (current === null) {
     return <div className="grid h-full place-items-center bg-night text-white/70">슬라이드를 불러오는 중입니다</div>
+  }
+
+  if (isLive && !pin) {
+    return (
+      <HostGate
+        slideIndex={current}
+        onPass={(value, isLocked) => {
+          sessionStorage.setItem(PIN_KEY, value)
+          setPin(value)
+          setLocked(isLocked)
+        }}
+      />
+    )
   }
 
   const slide = slides[current]
@@ -124,10 +202,12 @@ export default function HostView() {
         </span>
 
         <span className="ml-1 flex items-center gap-1.5 text-xs text-white/70">
-          <span className={`size-2 rounded-full ${writeError ? 'bg-red-400' : isLive && connected ? 'bg-emerald-400' : 'bg-amber-400'}`} />
+          <span className={`size-2 rounded-full ${writeError ? 'bg-red-400' : isLive && connected && locked ? 'bg-emerald-400' : 'bg-amber-400'}`} />
           {writeError
-            ? '저장 실패: 수강생 화면이 따라오지 않습니다 (DB 규칙 확인)'
-            : !isLive
+            ? '저장 실패: 비밀번호가 바뀌었거나 연결에 문제가 있습니다. 새로 고침 후 다시 입력하세요'
+            : isLive && !locked
+              ? '주의: DB 규칙에 비밀번호가 아직 적용되지 않았습니다 (누구나 넘길 수 있음)'
+              : !isLive
               ? '데모 모드: 이 브라우저의 다른 탭만 따라옵니다'
               : connected
                 ? '수강생 화면과 동기화 중'

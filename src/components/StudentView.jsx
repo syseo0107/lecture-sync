@@ -78,7 +78,7 @@ export default function StudentView() {
           onClick={() => toggleSync(true)}
           className="sticky top-[3.25rem] z-10 mx-4 mt-3 flex items-center justify-between rounded-xl bg-accent px-4 py-3 text-left text-[14px] font-semibold text-white shadow-lg"
         >
-          <span>강사는 지금 {hostIndex + 1}번 슬라이드입니다</span>
+          <span>선생님이 {hostIndex + 1}번 슬라이드를 보고 있어요.</span>
           <span className="shrink-0 rounded-full bg-white/20 px-2.5 py-1 text-[13px]">따라가기</span>
         </button>
       )}
