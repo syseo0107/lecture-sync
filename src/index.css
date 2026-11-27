@@ -1,0 +1,103 @@
+@import 'tailwindcss';
+
+/* 제목: Paperlogy (Google Fonts 에 없어서 jsDelivr 에서 직접 불러온다) */
+@font-face {
+  font-family: 'Paperlogy';
+  src: url('https://cdn.jsdelivr.net/gh/Freesentation/paperlogy@8ef35f53b318c7ca914c52b1b382b9a8bad07a61/woff2/Paperlogy-6SemiBold.woff2')
+    format('woff2');
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Paperlogy';
+  src: url('https://cdn.jsdelivr.net/gh/Freesentation/paperlogy@8ef35f53b318c7ca914c52b1b382b9a8bad07a61/woff2/Paperlogy-7Bold.woff2')
+    format('woff2');
+  font-weight: 700;
+  font-display: swap;
+}
+@font-face {
+  font-family: 'Paperlogy';
+  src: url('https://cdn.jsdelivr.net/gh/Freesentation/paperlogy@8ef35f53b318c7ca914c52b1b382b9a8bad07a61/woff2/Paperlogy-8ExtraBold.woff2')
+    format('woff2');
+  font-weight: 800;
+  font-display: swap;
+}
+
+@theme {
+  --font-display: 'Paperlogy', 'Pretendard Variable', Pretendard, system-ui, sans-serif;
+  --font-sans: 'Pretendard Variable', Pretendard, system-ui, -apple-system, sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+  --color-paper: #f6f5f1;
+  --color-card: #ffffff;
+  --color-ink: #15171c;
+  --color-sub: #5a606b;
+  --color-line: #dfddd6;
+  --color-accent: #2f55f5;
+  --color-accent-soft: #e6ebff;
+  --color-warm: #ff6b2c;
+  --color-warm-soft: #fff0e8;
+  --color-night: #101319;
+}
+
+html,
+body,
+#root {
+  height: 100%;
+}
+
+body {
+  margin: 0;
+  background: var(--color-paper);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  -webkit-font-smoothing: antialiased;
+  /* 한글이 어절 중간에서 끊기지 않게 하고, 긴 영문·URL 은 넘치지 않게 한다 */
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* 강사용 16:9 무대. 화면 너비와 높이 중 모자란 쪽에 맞춰 줄어든다.
+   안쪽 글자 크기는 무대 너비 기준(cqw)이라 어떤 화면에서도 같은 비율로 보인다. */
+.stage {
+  aspect-ratio: 16 / 9;
+  width: min(100%, calc((100dvh - var(--stage-chrome, 5.5rem)) * 16 / 9));
+  container-type: inline-size;
+}
+
+.stage-pad {
+  padding: 4.2cqw 5cqw;
+}
+.s-kicker {
+  font-size: 1.5cqw;
+  letter-spacing: 0.02em;
+}
+.s-title {
+  font-size: 3.9cqw;
+  line-height: 1.22;
+  letter-spacing: -0.02em;
+}
+.s-lg {
+  font-size: 2.3cqw;
+  line-height: 1.35;
+}
+.s-md {
+  font-size: 1.75cqw;
+  line-height: 1.45;
+}
+.s-sm {
+  font-size: 1.4cqw;
+  line-height: 1.45;
+}
+.s-num {
+  font-size: 5.2cqw;
+  line-height: 1;
+  letter-spacing: -0.03em;
+}
+.s-gap {
+  gap: 1.6cqw;
+}
+.s-card {
+  padding: 1.8cqw 2cqw;
+  border-radius: 1.4cqw;
+}
