@@ -56,6 +56,29 @@ function Block({ block }) {
           <p className="mt-1 text-[15.5px] leading-[1.6]">{block.text}</p>
         </aside>
       )
+    case 'links':
+      return (
+        <ul className="space-y-2">
+          {block.items.map((item) => (
+            <li key={item.href}>
+              <a
+                href={item.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center justify-between gap-3 rounded-2xl bg-accent px-4 py-3.5 text-white active:opacity-80"
+              >
+                <span className="min-w-0">
+                  <strong className="block font-display text-[17px] font-bold">{item.label}</strong>
+                  {item.desc && <span className="mt-0.5 block text-[13.5px] leading-[1.45] text-white/85">{item.desc}</span>}
+                </span>
+                <span aria-hidden="true" className="shrink-0 rounded-full bg-white/20 px-3 py-1.5 text-[13px] font-semibold">
+                  열기 ↗
+                </span>
+              </a>
+            </li>
+          ))}
+        </ul>
+      )
     case 'source':
       return <p className="text-[12.5px] leading-[1.5] text-sub">출처: {block.text}</p>
     case 'prompt':

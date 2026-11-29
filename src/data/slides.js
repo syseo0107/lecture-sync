@@ -1,5 +1,6 @@
 // 교안 데이터. 슬라이드를 추가하거나 고치려면 이 배열만 손보면 된다.
-// 내용은 results/교안-팀실행-4차(최종 구성).md (슬라이드 24장) 를 옮긴 것이다.
+// 내용은 results/교안-팀실행-4차(최종 구성).md 를 옮긴 뒤, 표지·구간 표지·선배 사례(C1)를 더한 것이다.
+// 화면 동기화는 id 가 아니라 이 배열의 순번(0부터)으로 한다. 슬라이드를 끼워 넣으면 그 뒤 번호가 하나씩 밀린다.
 //
 // 필드
 //   id             고유 이름
@@ -34,6 +35,7 @@
 //
 // studentContent 블록 종류 (components/StudentBlocks.jsx)
 //   p, h, list, steps, callout(tone: 'info' | 'warn'), prompt, code, source
+//   links { items: [{ label, desc, href }] }   새 창으로 여는 바깥 링크 버튼
 
 import { hostNotes } from './hostNotes.js'
 
@@ -49,7 +51,7 @@ const PRIVACY = {
 }
 
 const ROADMAP = [
-  { icon: 'Snowflake', label: '2학년 겨울방학', desc: 'AI 도구 익히기\n자격증 준비 시작', weight: 3 },
+  { icon: 'Snowflake', label: '2학년 겨울방학', desc: '자격증 준비 시작\n작은 AI 결과물 1개', weight: 3 },
   { icon: 'BookOpen', label: '3학년 1학기', desc: '직무 좁히기\n자기소개서 첫 버전', weight: 5 },
   { icon: 'Sun', label: '여름방학', desc: '현장실습으로\n경험 쌓기', weight: 2.4 },
   { icon: 'Search', label: '3학년 2학기', desc: '채용 공고 찾기\n면접 연습', weight: 4 },
@@ -57,6 +59,15 @@ const ROADMAP = [
 ]
 
 const PROMPT_FORMULA = '너는 [역할]이야.\n나는 [상황]이야.\n[요청]을 해 줘.\n[조건]으로 써 줘.'
+
+const PROMPT_MINI_OFFICE =
+  '너는 회사 총무팀 선배야.\n나는 이제 막 들어온 신입사원이야.\n신입사원이 바로 쓸 수 있는 회의록 정리 템플릿을 만들어 줘.\n표로, 칸은 5개 안쪽으로 해 줘.'
+
+const PROMPT_MINI_MARKETING =
+  '너는 지역 가게를 홍보하는 마케터야.\n나는 [우리 지역 특산물 또는 경주의 카페]를 알리는 모바일 카탈로그를 만들고 있어.\n카탈로그 첫 화면에 넣을 홍보 문구를 써 줘.\n3줄로, 고등학생도 바로 이해할 쉬운 말로 써 줘.'
+
+const PROMPT_MINI_CS =
+  '너는 온라인 쇼핑몰 고객센터 상담원이야.\n나는 고객이 자주 묻는 질문에 답하는 챗봇을 준비하고 있어.\n자주 묻는 질문 3가지와 친절한 답변을 만들어 줘.\n질문과 답변을 짝지어서, 답변은 두 문장 안쪽으로 써 줘.'
 
 const PROMPT_A = `너는 취업 담당자 역할을 해 줘. 나는 경북에 있는 직업계고 2학년이고, 전공은 [내 전공]이야. 아래 내 경험 네 가지를 보고 1) 1분 자기소개(약 150~200자, 한 단락) 초안 하나와 2) 자기소개서 첫 문단(3~5문장) 초안 하나를 만들어줘.
 
@@ -86,7 +97,7 @@ const PROMPT_ANSWER =
 
 const PROMPT_B = `너는 취업 상담사 역할을 해 줘. 나는 경북에 있는 직업계고 2학년이고, 졸업 후 바로 취업하는 게 목표야. 내가 가고 싶은 직무는 [가고 싶은 직무]야. (예: 사무직, 매장 판매, 생산관리)
 
-아래 5단계(2학년 겨울방학 → 3학년 1학기 → 여름방학 → 3학년 2학기 → 취업 전)에 대해 '내가 실제로 할 수 있는 구체적인 한 가지 행동'을 단계별로 제안해줘. 각 제안은 한 줄로, 실행 가능하고 측정 가능한 행동으로 적어줘(예: '자격증 교재 한 권 끝내기(하루 20분씩)', '이력서 첫번째 항목 초안 작성', '모의 면접 1회 참여').
+아래 5단계(2학년 겨울방학 → 3학년 1학기 → 여름방학 → 3학년 2학기 → 취업 전)에 대해 '내가 실제로 할 수 있는 구체적인 한 가지 행동'을 단계별로 제안해줘. 각 제안은 한 줄로, 실행 가능하고 측정 가능한 행동으로 적어줘(예: '자격증 교재 한 권 끝내기(하루 20분씩)', '이력서 첫번째 항목 초안 작성', '모의 면접 1회 참여', '나만의 작은 AI 결과물 1개 만들기(카탈로그·챗봇 시나리오 등)').
 
 조건:
 - 어려운 말 쓰지 마. 고2 수준으로 알기 쉬운 문장으로 써 줘.
@@ -325,6 +336,44 @@ export const slides = [
     hostNote: `${hostNotes.S07}\n\n[선생님 메모]\nLG CNS 38%: 머니투데이 2026-04-07 보도(채용 에이전틱 AI 도입 후 서류 검토 시간 약 38% 감소). LG유플러스 60%: 이투데이·CIO Korea 보도(로밍 챗봇에 LLM 도입, 가입 10단계 → 4단계). 둘 다 회사 발표를 옮긴 기사예요.`,
   },
   {
+    // 알고링크에서 공유받은 특성화고 학생 프로젝트 우수사례. 학생 이름과 회사 이름은 넣지 않는다
+    id: 'C1',
+    kicker: '1교시 · 선배들의 실전 사례',
+    title: '우리와 같은 특성화고 선배들도\nAI로 실제 서비스를 만들었어요',
+    hostContent: [
+      {
+        type: 'cards',
+        items: [
+          { tag: '국제통상마이스터고 · 로컬잇경주', icon: 'MapPin', title: '경주·지역 맞춤 앱', desc: '여행 시간과 취향을 넣으면\n경주 맛집·동선 코스를 짜 줘요.' },
+          { tag: '구미여상 · 국제통상마이스터고', icon: 'ListChecks', title: '자격증·생활 앱', desc: '운전면허 필기 대비 앱,\n용돈 관리 서비스 페이즈' },
+          { tag: '고3 팀 프로젝트', icon: 'Briefcase', title: '실제 기업 연계 프로젝트', desc: "중소기업 홈페이지와 카탈로그,\nAI 챗봇 '서우리'·'매듭이'" },
+        ],
+      },
+      { type: 'lead', text: '폰 화면의 링크를 30초만 직접 눌러 보세요.' },
+    ],
+    studentContent: [
+      { type: 'p', text: "대기업만 쓰는 게 아니에요. 여러분 선배들도 AI에게 '네 칸 공식'으로 일을 시켜서 이런 결과물을 만들었어요. 30초만 눌러보세요!" },
+      {
+        type: 'links',
+        items: [
+          { label: '로컬잇경주', desc: '취향에 맞는 경주 여행 코스 추천 (국제통상마이스터고)', href: 'https://local-eat-gyeongju.vercel.app/' },
+          { label: '운전면허 필기 앱', desc: '필기시험 대비 서비스 (구미여상)', href: 'https://saveit-bice.vercel.app/?v=chatbot' },
+        ],
+      },
+      { type: 'callout', tone: 'info', title: '링크는 새 창으로 열려요', text: '구경한 뒤에는 이 화면으로 돌아와 주세요. 체험할 때도 이름이나 전화번호 같은 개인정보는 넣지 않아요.' },
+      { type: 'h', text: '선배들이 만든 것들' },
+      {
+        type: 'list',
+        items: [
+          '경주·지역 맞춤 앱: 여행 시간과 취향을 넣으면 경주 맛집과 동선 코스를 짜 줘요.',
+          '자격증·생활 앱: 운전면허 필기 대비 앱, 용돈 관리 서비스 페이즈.',
+          "실제 기업 연계 프로젝트: 고3 팀이 중소기업 홈페이지와 모바일 카탈로그, AI 챗봇 '서우리'·'매듭이'를 만들었어요.",
+        ],
+      },
+    ],
+    hostNote: hostNotes.C1,
+  },
+  {
     id: 'S08',
     kicker: '1교시 · 짝 활동 1분',
     title: '내가 가고 싶은 직무에도\nAI를 쓰는 순간이 있어요',
@@ -432,9 +481,14 @@ export const slides = [
       { type: 'lead', text: '역할 + 상황 + 요청 + 조건. 평소 쓰던 AI를 그대로 써요.' },
     ],
     studentContent: [
-      { type: 'p', text: '방금 배운 네 칸 공식으로 짧은 업무 요청을 직접 써서 AI에 보내 봐요. 주제는 자유예요. 메일 초안도 좋고 짧은 안내문도 좋아요.' },
+      { type: 'p', text: '방금 배운 네 칸 공식으로 짧은 업무 요청을 직접 써서 AI에 보내 봐요. 주제는 자유예요. 아래 직무별 예시에서 하나를 골라도 좋아요.' },
       { type: 'steps', items: ['3분: 혼자 써서 AI에 보내기', '1분: 짝에게 보여 주고 한 줄 피드백 주고받기', '1분: 한두 명 결과 함께 보기'] },
       { type: 'prompt', label: '네 칸 프롬프트 틀', text: PROMPT_FORMULA },
+      { type: 'h', text: '관심 직무별로 골라 보기' },
+      { type: 'p', text: '아까 본 선배들처럼 작은 업무 결과물을 하나 뽑아 봐요. 셋 중 하나를 복사해서 보내고, 내 상황에 맞게 고쳐 보세요.' },
+      { type: 'prompt', label: '사무·총무: 회의록 정리 표', text: PROMPT_MINI_OFFICE },
+      { type: 'prompt', label: '마케팅·유통: 홍보 카탈로그 문구', text: PROMPT_MINI_MARKETING },
+      { type: 'prompt', label: '고객응대(CS): 챗봇 답변 시나리오', text: PROMPT_MINI_CS },
       { type: 'callout', tone: 'info', title: '어떤 AI를 쓰나요', text: '평소 쓰던 AI를 그대로 쓰면 돼요. 새로 가입하거나 설치할 필요는 없어요.' },
       PRIVACY,
     ],
@@ -670,6 +724,7 @@ export const slides = [
         type: 'steps',
         items: [
           '2학년 겨울방학 (지금): AI 도구 익히기, 자격증 준비 시작, 오늘 만든 초안 다듬기',
+          '겨울방학에 하나 더: 자격증과 함께 나만의 작은 AI 결과물 1개 만들어 보기 (홈페이지, 카탈로그, 챗봇 시나리오 등)',
           '3학년 1학기: 직무 좁히기, 자기소개서 첫 버전 완성',
           '여름방학: 현장실습으로 경험 쌓기. 이 경험이 자기소개서의 재료가 돼요.',
           '3학년 2학기: 채용 공고 찾기, 면접 연습, 실제 지원',
@@ -681,7 +736,7 @@ export const slides = [
     hostNote: hostNotes.S20,
   },
   {
-    id: 'S22',
+    id: 'S21',
     kicker: '2교시 · 실습 B 1/2 · 7분',
     title: '다섯 구간마다 내가 할 일을 하나씩 적어요',
     hostContent: [
@@ -700,13 +755,14 @@ export const slides = [
       { type: 'prompt', label: '실습 B 프롬프트', text: PROMPT_B },
       { type: 'h', text: '내 로드맵 (종이나 메모장에 적어요)' },
       { type: 'steps', items: ['2학년 겨울방학:', '3학년 1학기:', '여름방학:', '3학년 2학기:', '취업 전:'] },
+      { type: 'callout', tone: 'info', title: '겨울방학 칸은 이렇게 써 봐요', text: '예: 자격증 필기 접수하기 + 나만의 작은 AI 결과물 1개 만들기 (홈페이지, 카탈로그, 챗봇 시나리오 등). 선배들처럼 직접 만든 결과물이 자기소개서에 쓸 프로젝트 경험이 돼요.' },
       { type: 'callout', tone: 'warn', title: 'AI의 제안은 누구에게나 비슷해요', text: '내 직무와 내 자격증 상황에 맞게 고쳐야 내 로드맵이 돼요. "언제까지 무엇을"이 보이게 적어 보세요.' },
       PRIVACY,
     ],
-    hostNote: hostNotes.S22,
+    hostNote: hostNotes.S21,
   },
   {
-    id: 'S23',
+    id: 'S22',
     kicker: '2교시 · 실습 B 2/2 · 6분',
     title: '틀린 로드맵은 없어요. 지금\u00A0적은 것이 출발점이에요',
     hostContent: [
@@ -726,10 +782,10 @@ export const slides = [
       { type: 'list', items: ['나와 비슷한 점', '내 로드맵에는 없던 것'] },
       { type: 'callout', tone: 'info', title: '로드맵은 계속 바뀌어요', text: '오늘 적은 것은 완성본이 아니라 출발점이에요.' },
     ],
-    hostNote: hostNotes.S23,
+    hostNote: hostNotes.S22,
   },
   {
-    id: 'S21',
+    id: 'S23',
     photo: { src: 'photos/notebook.jpg', alt: '책상 위에 펼쳐 둔 공책과 펜' },
     kicker: '2교시 · 오늘 저녁',
     title: '큰 계획보다 오늘 저녁에 할 한 가지가 먼저예요',
@@ -745,7 +801,7 @@ export const slides = [
       { type: 'list', items: ['초안을 다시 읽고 어색한 표현 하나 고치기', '아르바이트나 동아리 경험을 더 구체적으로 적어 넣기', '오늘 나온 예상 면접 질문 하나에 답 써 보기'] },
       { type: 'callout', tone: 'info', title: '짝에게 말해 봐요', text: '옆 친구에게 "나 오늘 저녁에 이거 할 거야" 한마디만 해 보세요.' },
     ],
-    hostNote: hostNotes.S21,
+    hostNote: hostNotes.S23,
   },
   {
     id: 'S24',
