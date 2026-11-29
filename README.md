@@ -81,17 +81,27 @@ VITE_FIREBASE_APP_ID=…
 
 ## 배포
 
-배포 주소 (GitHub Pages)
+배포 주소 (Netlify)
 
 | 화면 | 주소 |
 | --- | --- |
-| 수강생용 | https://syseo0107.github.io/lecture-sync/ |
-| 강사용 | https://syseo0107.github.io/lecture-sync/?role=host |
+| 수강생용 | https://ai-career-class.netlify.app/ |
+| 강사용 | https://ai-career-class.netlify.app/?role=host |
 
-`.env`나 슬라이드를 고친 뒤에는 아래 명령 하나로 다시 올린다. 새로 빌드해서 `gh-pages` 브랜치에 올리고, 1분쯤 뒤 반영된다.
+Netlify 사이트 이름은 `ai-career-class` 이다. 처음 만들면 "팀 로그인 필요" 보호가 켜져 있어서 학생이 열 수 없다. Netlify 화면의 Project configuration → Access & security → Visitor access 에서 보호를 꺼야 한다.
+
+`.env`나 슬라이드를 고친 뒤 다시 올리는 방법:
 
 ```bash
-npm run deploy
+npm run build
 ```
 
-`.env` 값은 빌드할 때 들어가므로, 값을 채운 뒤 배포해야 실시간 동기화가 켜진다. `vite.config.js`의 `base`가 상대 경로라서 Firebase Hosting 같은 다른 곳에 `dist/`를 올려도 된다.
+```bash
+npx netlify-cli deploy --prod --dir dist --site ai-career-class
+```
+
+두 번째 명령은 `npx netlify-cli login` 으로 한 번 로그인해 둔 뒤에 쓸 수 있다. `.env` 값은 빌드할 때 들어가므로, 값을 채운 뒤 빌드해야 실시간 동기화가 켜진다.
+
+이 폴더가 iCloud 안에 있으면 빌드가 10분 넘게 걸릴 수 있다. 급하면 프로젝트를 iCloud 밖 폴더로 복사해서 `npm ci` 후 빌드한다.
+
+예전 주소(GitHub Pages): https://syseo0107.github.io/lecture-sync/ . `npm run deploy` 는 이 주소(`gh-pages` 브랜치)에 올리는 명령이다.
