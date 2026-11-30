@@ -819,4 +819,27 @@ export const slides = [
     ],
     hostNote: hostNotes.S24,
   },
+  {
+    id: 'E1',
+    title: '감사합니다',
+    // thanks 가 있는 슬라이드는 강사 화면에서 마지막 인사 모양(큰 인사말 + 연락처 + QR)으로 그린다
+    thanks: {
+      label: '오늘 수업은 여기까지예요',
+      sub: '궁금한 게 생기면 언제든 편하게 연락해요.',
+      name: '서승연 선생님',
+      site: 'https://syseo0107.github.io/',
+      email: 'syseo0107@gmail.com',
+    },
+    hostContent: [],
+    studentContent: [
+      { type: 'p', text: '끝까지 함께해 줘서 고마워요. 오늘 만든 초안은 꼭 저장해 두세요.' },
+      { type: 'h', text: '선생님에게 연락하기' },
+      { type: 'links', items: [
+        { label: '선생님 소개 페이지', desc: 'syseo0107.github.io', href: 'https://syseo0107.github.io/' },
+        { label: '이메일 보내기', desc: 'syseo0107@gmail.com', href: 'mailto:syseo0107@gmail.com' },
+      ] },
+      { type: 'callout', tone: 'info', title: '이럴 때 연락해요', text: '자기소개서를 고치다 막혔을 때, AI 활용이 궁금할 때 메일을 보내 주세요.' },
+    ],
+    hostNote: hostNotes.E1,
+  },
 ]

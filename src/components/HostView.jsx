@@ -46,6 +46,35 @@ function SectionSlide({ slide }) {
   )
 }
 
+/** 마지막 인사: 큰 인사말과 연락처, 소개 페이지로 가는 QR 을 보여준다. */
+function ThanksSlide({ slide }) {
+  const { label, sub, name, site, email } = slide.thanks
+  return (
+    <div className="stage-pad flex h-full items-center justify-between gap-[4cqw] bg-[#2448e0] text-white">
+      <div className="min-w-0">
+        <p className="inline-block rounded-full bg-white/15 px-[1.6cqw] py-[0.6cqw] font-display text-[1.8cqw] font-bold">{label}</p>
+        <h1 className="mt-[2.4cqw] font-display text-[8cqw] leading-[1.1] font-extrabold tracking-[-0.03em]">{slide.title}</h1>
+        {sub && <p className="s-lg mt-[2cqw] text-white/75">{sub}</p>}
+        <dl className="mt-[3.2cqw] space-y-[1cqw]">
+          <div className="flex items-baseline gap-[1.6cqw]">
+            <dt className="s-md w-[9cqw] shrink-0 font-semibold text-white/60">소개 페이지</dt>
+            <dd className="font-display text-[2.4cqw] font-bold">{site.replace(/^https?:\/\//, '').replace(/\/$/, '')}</dd>
+          </div>
+          <div className="flex items-baseline gap-[1.6cqw]">
+            <dt className="s-md w-[9cqw] shrink-0 font-semibold text-white/60">이메일</dt>
+            <dd className="font-display text-[2.4cqw] font-bold">{email}</dd>
+          </div>
+        </dl>
+      </div>
+      <div className="flex shrink-0 flex-col items-center rounded-[1.6cqw] bg-white p-[1.6cqw] text-[#15171c]">
+        <QRCodeSVG value={site} level="M" marginSize={1} style={{ width: '20cqw', height: '20cqw' }} />
+        <p className="mt-[1cqw] font-display text-[1.7cqw] font-bold">{name}</p>
+        <p className="text-[1.25cqw] font-semibold text-[#5a606b]">카메라로 찍으면 소개 페이지가 열려요</p>
+      </div>
+    </div>
+  )
+}
+
 /** 일반 슬라이드 오른쪽 위에 늘 떠 있는 작은 학생 접속 QR. */
 function CornerQr({ studentUrl }) {
   return (
@@ -194,6 +223,8 @@ export default function HostView() {
               <CoverSlide slide={slide} studentUrl={studentUrl} />
             ) : slide.section ? (
               <SectionSlide slide={slide} />
+            ) : slide.thanks ? (
+              <ThanksSlide slide={slide} />
             ) : (
               <>
                 {/* 오른쪽 위 QR 자리만큼 제목 줄의 오른쪽을 비워 둔다 */}
@@ -220,7 +251,7 @@ export default function HostView() {
                 <CornerQr studentUrl={studentUrl} />
               </>
             )}
-            <span className={`s-sm absolute right-[2.4cqw] bottom-[1.6cqw] font-display font-semibold ${slide.section ? 'text-white/50' : 'text-sub/60'}`}>
+            <span className={`s-sm absolute right-[2.4cqw] bottom-[1.6cqw] font-display font-semibold ${slide.section || slide.thanks ? 'text-white/50' : 'text-sub/60'}`}>
               {current + 1} / {slides.length}
             </span>
 
