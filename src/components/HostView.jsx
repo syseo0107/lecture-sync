@@ -46,9 +46,9 @@ function SectionSlide({ slide }) {
   )
 }
 
-/** 마지막 인사: 큰 인사말과 연락처, 소개 페이지로 가는 QR 을 보여준다. */
+/** 마지막 인사: 큰 인사말과 연락처, 만족도 조사로 가는 QR 을 보여준다. */
 function ThanksSlide({ slide }) {
-  const { label, sub, name, site, email } = slide.thanks
+  const { label, sub, survey, site, email } = slide.thanks
   return (
     <div className="stage-pad flex h-full items-center justify-between gap-[4cqw] bg-[#2448e0] text-white">
       <div className="min-w-0">
@@ -67,9 +67,9 @@ function ThanksSlide({ slide }) {
         </dl>
       </div>
       <div className="flex shrink-0 flex-col items-center rounded-[1.6cqw] bg-white p-[1.6cqw] text-[#15171c]">
-        <QRCodeSVG value={site} level="M" marginSize={1} style={{ width: '20cqw', height: '20cqw' }} />
-        <p className="mt-[1cqw] font-display text-[1.7cqw] font-bold">{name}</p>
-        <p className="text-[1.25cqw] font-semibold text-[#5a606b]">카메라로 찍으면 소개 페이지가 열려요</p>
+        <QRCodeSVG value={survey} level="M" marginSize={1} style={{ width: '20cqw', height: '20cqw' }} />
+        <p className="mt-[1cqw] font-display text-[1.7cqw] font-bold">만족도 조사</p>
+        <p className="text-[1.25cqw] font-semibold text-[#5a606b]">카메라로 찍으면 바로 열려요</p>
       </div>
     </div>
   )

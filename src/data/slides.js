@@ -825,7 +825,8 @@ export const slides = [
     // thanks 가 있는 슬라이드는 강사 화면에서 마지막 인사 모양(큰 인사말 + 연락처 + QR)으로 그린다
     thanks: {
       label: '오늘 수업은 여기까지예요',
-      sub: '궁금한 게 생기면 언제든 편하게 연락해요.',
+      sub: '나가기 전에 1분만, 만족도 조사에 답해 주세요.',
+      survey: 'https://tally.so/r/2jPd5V',
       name: '서승연 선생님',
       site: 'https://syseo0107.github.io/',
       email: 'syseo0107@gmail.com',
@@ -833,6 +834,10 @@ export const slides = [
     hostContent: [],
     studentContent: [
       { type: 'p', text: '끝까지 함께해 줘서 고마워요. 오늘 만든 초안은 꼭 저장해 두세요.' },
+      { type: 'h', text: '수업은 어땠나요?' },
+      { type: 'links', items: [
+        { label: '만족도 조사 하러 가기', desc: '1분이면 끝나요. 이름은 적지 않아요.', href: 'https://tally.so/r/2jPd5V' },
+      ] },
       { type: 'h', text: '선생님에게 연락하기' },
       { type: 'links', items: [
         { label: '선생님 소개 페이지', desc: 'syseo0107.github.io', href: 'https://syseo0107.github.io/' },
