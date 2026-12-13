@@ -124,7 +124,7 @@ export const slides = [
     teacher: '서승연 선생님',
     hostContent: [],
     studentContent: [
-      { type: 'p', text: '반가워요! 오늘 두 시간 동안 이 화면을 보면서 함께 따라와요.' },
+      { type: 'p', text: '반가워요! 오늘 두 교시 동안 이 화면을 보면서 함께 따라와요.' },
       {
         type: 'callout',
         tone: 'info',
@@ -162,7 +162,7 @@ export const slides = [
       { type: 'lead', text: '화면의 QR을 찍으면 내 폰에서 같은 내용을 볼 수 있어요.' },
     ],
     studentContent: [
-      { type: 'p', text: '오늘 두 시간이 끝나면 아래 세 가지가 여러분 손에 남아요.' },
+      { type: 'p', text: '오늘 두 교시가 끝나면 아래 세 가지가 여러분 손에 남아요.' },
       { type: 'steps', items: ['1분 자기소개 초안', '자기소개서 지원동기·직무 강점 문단', '나만의 취업 로드맵'] },
       { type: 'p', text: '먼저 옆 친구와 10초만 이야기해 봐요. AI를 써 본 적이 있다면 어디에 썼나요?' },
     ],
@@ -575,7 +575,7 @@ export const slides = [
   // ───────────── 2교시 ─────────────
   {
     id: 'P2',
-    section: { label: '2교시 · 60분', sub: '실습 A 자기소개 · 면접 준비 · 실습 B 로드맵' },
+    section: { label: '2교시 · 50분', sub: '실습 A 자기소개 · 면접 준비 · 실습 B 로드맵' },
     title: '이제 내 이야기로\n직접 만들어요',
     hostContent: [],
     studentContent: [
@@ -592,8 +592,8 @@ export const slides = [
       {
         type: 'cards',
         items: [
-          { tag: '실습 A · 20분', icon: 'Mic', title: '1분 자기소개와 지원동기·직무 강점', desc: '내 경험 키워드를 재료로' },
-          { tag: '실습 B · 13분', icon: 'Map', title: '나만의 취업 로드맵', desc: '자격증 + 작은 프로젝트 1개' },
+          { tag: '실습 A · 16분', icon: 'Mic', title: '1분 자기소개와 지원동기·직무 강점', desc: '내 경험 키워드를 재료로' },
+          { tag: '실습 B · 9분', icon: 'Map', title: '나만의 취업 로드맵', desc: '자격증 + 작은 프로젝트 1개' },
         ],
       },
       { type: 'lead', tone: 'warn', text: '이름 · 전화번호 · 주소 · 학번 · 주민등록번호는 AI에 넣지 않아요.' },
@@ -659,15 +659,15 @@ export const slides = [
   },
   {
     id: 'S16',
-    kicker: '2교시 · 실습 A 1/2 · 10분',
+    kicker: '2교시 · 실습 A 1/2 · 8분',
     title: '내 경험 키워드로 1분 자기소개와\n지원동기 문단을 만들어요',
     hostContent: [
       {
         type: 'timebox',
         goal: '경험 키워드로 1분\u00A0자기소개와\n지원동기·직무 강점 문단 받기',
         parts: [
-          { label: '혼자 만들기', min: 7 },
-          { label: '짝과 소리 내어 읽기', min: 2 },
+          { label: '혼자 만들기', min: 6 },
+          { label: '짝과 소리 내어 읽기', min: 1 },
           { label: '함께 보기', min: 1 },
         ],
       },
@@ -676,7 +676,7 @@ export const slides = [
     studentContent: [
       { type: 'p', text: '아래 프롬프트를 복사해서 AI에 붙여넣고, 대괄호 [ ] 안만 내 희망 직무, 학과, 방금 떠올린 키워드로 바꿔 보세요. 1분 자기소개와 자기소개서 지원동기·직무 강점 문단이 함께 나와요.' },
       { type: 'prompt', label: '실습 A 프롬프트', text: PROMPT_A },
-      { type: 'steps', items: ['7분: 혼자 만들기. 마음에 안 들면 조건을 바꿔서 다시 보내 봐요.', '2분: 짝과 서로 소리 내어 읽어 주기', '1분: 한 명 결과 함께 보기'] },
+      { type: 'steps', items: ['6분: 혼자 만들기. 마음에 안 들면 조건을 바꿔서 다시 보내 봐요.', '1분: 짝과 서로 소리 내어 읽어 주기', '1분: 한 명 결과 함께 보기'] },
       PRIVACY,
       { type: 'callout', tone: 'info', title: '기기가 안 될 때', text: '네 가지 답을 보고 종이에 6~8문장으로 직접 써도 괜찮아요.' },
     ],
@@ -684,14 +684,14 @@ export const slides = [
   },
   {
     id: 'S17',
-    kicker: '2교시 · 실습 A 2/2 · 10분',
+    kicker: '2교시 · 실습 A 2/2 · 8분',
     title: 'AI가 준 문단에서 한 문장 이상을 내 말로 고쳐요',
     hostContent: [
       {
         type: 'timebox',
         goal: '지원동기·직무 강점 문단(4~5문장)⁠을 받아 내 말로 고치기',
         parts: [
-          { label: '받아서 고치기', min: 8 },
+          { label: '받아서 고치기', min: 6 },
           { label: '고치기 전과 후 비교', min: 2 },
         ],
       },
@@ -795,14 +795,14 @@ export const slides = [
   },
   {
     id: 'S21',
-    kicker: '2교시 · 실습 B 1/2 · 7분',
+    kicker: '2교시 · 실습 B 1/2 · 6분',
     title: '다섯 구간마다 내가 할 일을 하나씩 적어요',
     hostContent: [
       {
         type: 'timebox',
         goal: '구간마다 내가 할 구체적인 일 한 가지씩 적기',
         parts: [
-          { label: '혼자 적기', min: 6 },
+          { label: '혼자 적기', min: 5 },
           { label: '짝과 나누기', min: 1 },
         ],
       },
@@ -821,15 +821,15 @@ export const slides = [
   },
   {
     id: 'S22',
-    kicker: '2교시 · 실습 B 2/2 · 6분',
+    kicker: '2교시 · 실습 B 2/2 · 3분',
     title: '틀린 로드맵은 없어요. 지금\u00A0적은 것이 출발점이에요',
     hostContent: [
       {
         type: 'timebox',
         goal: '내 로드맵에서 가장 중요한 한 구간을 한두 문장으로 발표하기',
         parts: [
-          { label: '발표 두 명', min: 4 },
-          { label: '함께 이야기', min: 2 },
+          { label: '발표 한 명', min: 2 },
+          { label: '함께 이야기', min: 1 },
         ],
       },
       { type: 'lead', text: '듣는 사람은 "나와 비슷한 점"이나 "나에게 없던 것"을 하나 찾아봐요.' },
