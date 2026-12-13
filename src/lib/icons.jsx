@@ -2,6 +2,12 @@
 // 새 아이콘을 쓰려면 lucide-react 에서 가져와 아래 목록에 이름을 더한다.
 import {
   BookOpen,
+  Trophy,
+  Laptop,
+  ConciergeBell,
+  Code,
+  Clapperboard,
+  Award,
   Bot,
   Briefcase,
   Building2,
@@ -41,6 +47,12 @@ import {
 
 const ICONS = {
   BookOpen,
+  Trophy,
+  Laptop,
+  ConciergeBell,
+  Code,
+  Clapperboard,
+  Award,
   Bot,
   Briefcase,
   Building2,
